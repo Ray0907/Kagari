@@ -9,6 +9,9 @@ struct MetricPresentation: Identifiable {
 	let tint: Color
 	let history: [Double]
 	let progress: Double?
+	var history_range: ClosedRange<Double>?
+	var history_threshold: Double?
+	var history_caption: String?
 }
 
 enum MetricPresentationFactory {
@@ -31,7 +34,10 @@ enum MetricPresentationFactory {
 				detail: getTemperatureDetail(snapshot_current.temperature_celsius),
 				tint: KagariTheme.mint,
 				history: histories_metric[.cpu, default: []],
-				progress: nil
+				progress: nil,
+				history_range: 0...100,
+				history_threshold: 85,
+				history_caption: "0–100% · last 96 s"
 			),
 			MetricPresentation(
 				id: "gpu",
@@ -43,7 +49,10 @@ enum MetricPresentationFactory {
 					: "Device utilization",
 				tint: KagariTheme.amber,
 				history: histories_metric[.gpu, default: []],
-				progress: nil
+				progress: nil,
+				history_range: 0...100,
+				history_threshold: 90,
+				history_caption: "0–100% · last 96 s"
 			),
 			MetricPresentation(
 				id: "memory",
@@ -53,7 +62,10 @@ enum MetricPresentationFactory {
 				detail: "\(memory_used_text) of \(memory_total_text)",
 				tint: KagariTheme.blue,
 				history: histories_metric[.memory, default: []],
-				progress: snapshot_current.memory_percent / 100
+				progress: snapshot_current.memory_percent / 100,
+				history_range: nil,
+				history_threshold: 88,
+				history_caption: "0–100% capacity"
 			)
 		]
 	}
@@ -84,7 +96,10 @@ enum MetricPresentationFactory {
 				detail: "\(disk_total_text) total",
 				tint: KagariTheme.blue,
 				history: [],
-				progress: progress_disk
+				progress: progress_disk,
+				history_range: nil,
+				history_threshold: nil,
+				history_caption: "0–100% capacity"
 			),
 			MetricPresentation(
 				id: "network",
@@ -96,7 +111,10 @@ enum MetricPresentationFactory {
 				detail: "Up \(upload_text)",
 				tint: KagariTheme.blue,
 				history: histories_metric[.network, default: []],
-				progress: nil
+				progress: nil,
+				history_range: nil,
+				history_threshold: nil,
+				history_caption: "Auto scale · last 96 s"
 			)
 		]
 	}
@@ -116,7 +134,10 @@ enum MetricPresentationFactory {
 				detail: "Thermal state: \(snapshot_current.thermal_state.rawValue)",
 				tint: getTemperatureTint(snapshot_current),
 				history: histories_metric[.temperature, default: []],
-				progress: nil
+				progress: nil,
+				history_range: 20...110,
+				history_threshold: 90,
+				history_caption: "20–110 °C · last 96 s"
 			),
 			MetricPresentation(
 				id: "fans",
@@ -127,8 +148,11 @@ enum MetricPresentationFactory {
 					? "SMC counter unavailable"
 					: "Current maximum speed",
 				tint: KagariTheme.amber,
-				history: [],
-				progress: nil
+				history: histories_metric[.fan, default: []],
+				progress: nil,
+				history_range: nil,
+				history_threshold: 4_500,
+				history_caption: "RPM · last 96 s"
 			),
 			MetricPresentation(
 				id: "battery",
@@ -140,7 +164,10 @@ enum MetricPresentationFactory {
 				detail: getBatteryDetail(snapshot_current),
 				tint: KagariTheme.mint,
 				history: [],
-				progress: snapshot_current.battery_percent.map { $0 / 100 }
+				progress: snapshot_current.battery_percent.map { $0 / 100 },
+				history_range: nil,
+				history_threshold: nil,
+				history_caption: "0–100% capacity"
 			)
 		]
 	}

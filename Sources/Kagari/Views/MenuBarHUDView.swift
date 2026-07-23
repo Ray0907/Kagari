@@ -20,6 +20,8 @@ struct MenuBarHUDView: View {
 					is_compact: true
 				)
 
+				deviceMetadata
+
 				LazyVGrid(columns: columns_hud, spacing: 10) {
 					ForEach(
 						Array(cards_compact.enumerated()),
@@ -33,6 +35,9 @@ struct MenuBarHUDView: View {
 							tint_metric: card_metric.tint,
 							values_history: card_metric.history,
 							progress_metric: card_metric.progress,
+							range_history: card_metric.history_range,
+							threshold_history: card_metric.history_threshold,
+							caption_history: card_metric.history_caption,
 							is_compact: true
 						)
 					}
@@ -47,6 +52,9 @@ struct MenuBarHUDView: View {
 						tint_metric: card_battery.tint,
 						values_history: card_battery.history,
 						progress_metric: card_battery.progress,
+						range_history: card_battery.history_range,
+						threshold_history: card_battery.history_threshold,
+						caption_history: card_battery.history_caption,
 						is_compact: true
 					)
 				}
@@ -94,6 +102,21 @@ struct MenuBarHUDView: View {
 			snapshot: monitor_system.snapshot_current,
 			histories: monitor_system.histories_metric
 		)
+	}
+
+	private var deviceMetadata: some View {
+		let metadata_device = DeviceMetadata.current
+		return VStack(alignment: .leading, spacing: 5) {
+			Label(metadata_device.primary_text, systemImage: "laptopcomputer")
+				.font(.caption.weight(.medium))
+			Text(metadata_device.getSecondaryText())
+				.font(.caption2)
+				.foregroundStyle(.secondary)
+		}
+		.padding(12)
+		.frame(maxWidth: .infinity, alignment: .leading)
+		.dataSurface(radius_corner: 12)
+		.accessibilityElement(children: .combine)
 	}
 
 	private var footerActions: some View {

@@ -26,14 +26,7 @@ struct ProcessTableView: View {
 			}
 		}
 		.padding(16)
-		.background(
-			Color(nsColor: .controlBackgroundColor).opacity(0.42),
-			in: RoundedRectangle(cornerRadius: 16, style: .continuous)
-		)
-		.overlay {
-			RoundedRectangle(cornerRadius: 16, style: .continuous)
-				.strokeBorder(Color.primary.opacity(0.075))
-		}
+		.dataSurface()
 	}
 
 	private var compactRows: some View {
@@ -71,12 +64,12 @@ struct ProcessTableView: View {
 	private var fullTable: some View {
 		Grid(horizontalSpacing: 16, verticalSpacing: 0) {
 			GridRow {
-				headerText("Name", alignment: .leading)
-				.gridColumnAlignment(.leading)
-				headerText("CPU", alignment: .trailing)
-				headerText("Memory", alignment: .trailing)
-				headerText("Threads", alignment: .trailing)
-				headerText("PID", alignment: .trailing)
+				makeHeaderText("Name", alignment: .leading)
+					.gridColumnAlignment(.leading)
+				makeHeaderText("CPU", alignment: .trailing)
+				makeHeaderText("Memory", alignment: .trailing)
+				makeHeaderText("Threads", alignment: .trailing)
+				makeHeaderText("PID", alignment: .trailing)
 			}
 			.padding(.bottom, 8)
 
@@ -88,19 +81,21 @@ struct ProcessTableView: View {
 					Label(process_current.name, systemImage: "app.dashed")
 						.lineLimit(1)
 						.gridColumnAlignment(.leading)
-					valueText(
+					makeValueText(
 						MetricFormatter.formatPercent(process_current.cpu_percent)
 					)
-					valueText(MetricFormatter.formatBytes(process_current.memory_bytes))
-					valueText("\(process_current.thread_count)")
-					valueText("\(process_current.id)")
+					makeValueText(
+						MetricFormatter.formatBytes(process_current.memory_bytes)
+					)
+					makeValueText("\(process_current.thread_count)")
+					makeValueText("\(process_current.id)")
 				}
 				.padding(.vertical, 8)
 			}
 		}
 	}
 
-	private func headerText(
+	private func makeHeaderText(
 		_ text_header: String,
 		alignment: Alignment
 	) -> some View {
@@ -110,7 +105,7 @@ struct ProcessTableView: View {
 			.frame(maxWidth: .infinity, alignment: alignment)
 	}
 
-	private func valueText(_ text_value: String) -> some View {
+	private func makeValueText(_ text_value: String) -> some View {
 		Text(text_value)
 			.font(.caption.monospacedDigit())
 			.frame(maxWidth: .infinity, alignment: .trailing)

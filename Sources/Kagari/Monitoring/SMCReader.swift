@@ -72,7 +72,7 @@ final class SMCReader {
 		let bytes_value = withUnsafeBytes(of: output_data.bytes) { buffer_value in
 			Array(buffer_value.prefix(Int(output_data.key_info.data_size)))
 		}
-		return decode(
+		return SMCValueDecoder.decode(
 			bytes_value,
 			type_data: output_data.key_info.data_type
 		)
@@ -99,7 +99,10 @@ final class SMCReader {
 		return result == KERN_SUCCESS
 	}
 
-	private func decode(_ bytes_value: [UInt8], type_data: UInt32) -> Double? {
+}
+
+enum SMCValueDecoder {
+	static func decode(_ bytes_value: [UInt8], type_data: UInt32) -> Double? {
 		let name_type = String(
 			bytes: [
 				UInt8((type_data >> 24) & 0xff),
@@ -134,11 +137,11 @@ final class SMCReader {
 		}
 	}
 
-	private func readUInt16(_ bytes_value: [UInt8]) -> UInt16 {
+	private static func readUInt16(_ bytes_value: [UInt8]) -> UInt16 {
 		(UInt16(bytes_value[0]) << 8) | UInt16(bytes_value[1])
 	}
 
-	private func readUInt32(_ bytes_value: [UInt8]) -> UInt32 {
+	private static func readUInt32(_ bytes_value: [UInt8]) -> UInt32 {
 		(UInt32(bytes_value[0]) << 24)
 			| (UInt32(bytes_value[1]) << 16)
 			| (UInt32(bytes_value[2]) << 8)

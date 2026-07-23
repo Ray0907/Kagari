@@ -27,30 +27,27 @@ enum KagariReaction: String, CaseIterable, Sendable {
 }
 
 struct KagariStatusThresholds: Sendable {
-	let temperature_overheat: Double
-	let temperature_recovery: Double
-	let duration_overheat: TimeInterval
+	let duration_serious: TimeInterval
 	let memory_pressure_percent: Double
 	let battery_low_percent: Double
 	let fan_boost_rpm: Double
 	let duration_recovery: TimeInterval
+	let duration_cooldown: TimeInterval
 
 	init(
-		temperature_overheat: Double = 90,
-		temperature_recovery: Double = 82,
-		duration_overheat: TimeInterval = 120,
+		duration_serious: TimeInterval = 20,
 		memory_pressure_percent: Double = 88,
 		battery_low_percent: Double = 15,
 		fan_boost_rpm: Double = 4_500,
-		duration_recovery: TimeInterval = 8
+		duration_recovery: TimeInterval = 8,
+		duration_cooldown: TimeInterval = 60
 	) {
-		self.temperature_overheat = temperature_overheat
-		self.temperature_recovery = temperature_recovery
-		self.duration_overheat = duration_overheat
+		self.duration_serious = duration_serious
 		self.memory_pressure_percent = memory_pressure_percent
 		self.battery_low_percent = battery_low_percent
 		self.fan_boost_rpm = fan_boost_rpm
 		self.duration_recovery = duration_recovery
+		self.duration_cooldown = duration_cooldown
 	}
 }
 
@@ -58,6 +55,7 @@ struct KagariStatusEngine: Sendable {
 	private let thresholds: KagariStatusThresholds
 	private var time_overheat_started: Date?
 	private var time_recovery_started: Date?
+	private var time_cooldown_until: Date?
 	private(set) var reaction_current: KagariReaction = .healthy
 
 	init(thresholds: KagariStatusThresholds = .init()) {
@@ -68,6 +66,13 @@ struct KagariStatusEngine: Sendable {
 		_ snapshot_current: SystemSnapshot,
 		at time_current: Date = .now
 	) -> KagariReaction {
+		if snapshot_current.thermal_state == .critical {
+			time_overheat_started = nil
+			time_cooldown_until = time_current.addingTimeInterval(
+				thresholds.duration_cooldown
+			)
+			return setReaction(.healthy)
+		}
 		if isOverheated(snapshot_current, at: time_current) {
 			return setReaction(.overheated)
 		}
@@ -90,19 +95,16 @@ struct KagariStatusEngine: Sendable {
 		_ snapshot_current: SystemSnapshot,
 		at time_current: Date
 	) -> Bool {
-		if snapshot_current.thermal_state == .critical {
-			time_overheat_started = time_current
-			return true
+		if let time_cooldown_until,
+			time_current < time_cooldown_until,
+			reaction_current != .overheated {
+			return false
 		}
 		let is_thermal_pressure = snapshot_current.thermal_state == .serious
-		let temperature_current = snapshot_current.temperature_celsius
-
-		if reaction_current == .overheated,
-			temperature_current.map({ $0 > thresholds.temperature_recovery }) == true {
+		if reaction_current == .overheated, is_thermal_pressure {
 			return true
 		}
-		guard temperature_current.map({ $0 >= thresholds.temperature_overheat }) == true
-			|| is_thermal_pressure else {
+		guard is_thermal_pressure else {
 			time_overheat_started = nil
 			return false
 		}
@@ -112,11 +114,20 @@ struct KagariStatusEngine: Sendable {
 		guard let time_started = time_overheat_started else {
 			return false
 		}
-		return time_current.timeIntervalSince(time_started) >= thresholds.duration_overheat
+		return time_current.timeIntervalSince(time_started)
+			>= thresholds.duration_serious
 	}
 
 	private mutating func evaluateHealthy(at time_current: Date) -> KagariReaction {
+		if reaction_current == .overheated {
+			time_cooldown_until = time_current.addingTimeInterval(
+				thresholds.duration_cooldown
+			)
+		}
 		guard reaction_current != .healthy else {
+			if time_cooldown_until.map({ time_current >= $0 }) == true {
+				time_cooldown_until = nil
+			}
 			return .healthy
 		}
 		if time_recovery_started == nil {

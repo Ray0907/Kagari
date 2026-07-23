@@ -7,6 +7,7 @@ enum MetricKind: Hashable {
 	case memory
 	case network
 	case temperature
+	case fan
 }
 
 @MainActor
@@ -73,6 +74,7 @@ final class SystemMonitor: ObservableObject {
 			to: .network
 		)
 		append(snapshot_new.temperature_celsius, to: .temperature)
+		append(snapshot_new.fan_rpm, to: .fan)
 	}
 
 	private func append(_ value_new: Double?, to kind_metric: MetricKind) {

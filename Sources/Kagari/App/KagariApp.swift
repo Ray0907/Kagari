@@ -4,6 +4,8 @@ import SwiftUI
 @main
 struct KagariApp: App {
 	@StateObject private var monitor_system = SystemMonitor()
+	@AppStorage("menuBarMetric")
+	private var menu_bar_metric_raw = MenuBarMetric.cpu.rawValue
 
 	var body: some Scene {
 		WindowGroup("Kagari", id: "dashboard") {
@@ -22,8 +24,8 @@ struct KagariApp: App {
 					.fill(.primary)
 					.frame(width: 12, height: 14)
 				Text(
-					MetricFormatter.formatPercent(
-						monitor_system.snapshot_current.cpu_percent
+					menu_bar_metric.getValue(
+						from: monitor_system.snapshot_current
 					)
 				)
 				.monospacedDigit()
@@ -34,5 +36,9 @@ struct KagariApp: App {
 		Settings {
 			SettingsView()
 		}
+	}
+
+	private var menu_bar_metric: MenuBarMetric {
+		MenuBarMetric(rawValue: menu_bar_metric_raw) ?? .cpu
 	}
 }

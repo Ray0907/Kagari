@@ -18,12 +18,17 @@ struct GlassPanelModifier: ViewModifier {
 	@Environment(\.accessibilityReduceTransparency)
 	private var should_reduce_transparency
 
+	@Environment(\.colorSchemeContrast)
+	private var contrast_color
+
 	@Environment(\.accessibilityDifferentiateWithoutColor)
-	private var should_increase_definition
+	private var should_differentiate_without_color
 
 	let radius_corner: CGFloat
 
 	func body(content: Content) -> some View {
+		let should_define_boundary = contrast_color == .increased
+			|| should_differentiate_without_color
 		content
 			.background {
 				RoundedRectangle(cornerRadius: radius_corner, style: .continuous)
@@ -32,8 +37,8 @@ struct GlassPanelModifier: ViewModifier {
 			.overlay {
 				RoundedRectangle(cornerRadius: radius_corner, style: .continuous)
 					.strokeBorder(
-						Color.primary.opacity(should_increase_definition ? 0.28 : 0.10),
-						lineWidth: should_increase_definition ? 1.25 : 0.75
+						Color.primary.opacity(should_define_boundary ? 0.34 : 0.10),
+						lineWidth: should_define_boundary ? 1.4 : 0.75
 					)
 			}
 			.clipShape(
@@ -49,13 +54,66 @@ struct GlassPanelModifier: ViewModifier {
 	}
 }
 
+struct DataSurfaceModifier: ViewModifier {
+	@Environment(\.accessibilityReduceTransparency)
+	private var should_reduce_transparency
+
+	@Environment(\.colorSchemeContrast)
+	private var contrast_color
+
+	let radius_corner: CGFloat
+
+	func body(content: Content) -> some View {
+		let opacity_surface = should_reduce_transparency ? 1.0 : 0.48
+		let should_increase_contrast = contrast_color == .increased
+
+		content
+			.background {
+				RoundedRectangle(cornerRadius: radius_corner, style: .continuous)
+					.fill(
+						Color(nsColor: .controlBackgroundColor)
+							.opacity(opacity_surface)
+					)
+			}
+			.overlay {
+				RoundedRectangle(cornerRadius: radius_corner, style: .continuous)
+					.strokeBorder(
+						Color.primary.opacity(
+							should_increase_contrast ? 0.30 : 0.075
+						),
+						lineWidth: should_increase_contrast ? 1.25 : 0.75
+					)
+			}
+			.clipShape(
+				RoundedRectangle(cornerRadius: radius_corner, style: .continuous)
+			)
+	}
+}
+
 extension View {
 	func glassPanel(radius_corner: CGFloat = 18) -> some View {
 		modifier(GlassPanelModifier(radius_corner: radius_corner))
 	}
+
+	func dataSurface(radius_corner: CGFloat = 16) -> some View {
+		modifier(DataSurfaceModifier(radius_corner: radius_corner))
+	}
 }
 
-struct WindowMaterialView: NSViewRepresentable {
+struct WindowMaterialView: View {
+	@Environment(\.accessibilityReduceTransparency)
+	private var should_reduce_transparency
+
+	var body: some View {
+		if should_reduce_transparency {
+			Color(nsColor: .windowBackgroundColor)
+		} else {
+			VisualEffectMaterialView()
+		}
+	}
+}
+
+private struct VisualEffectMaterialView: NSViewRepresentable {
 	func makeNSView(context: Context) -> NSVisualEffectView {
 		let view_material = NSVisualEffectView()
 		view_material.material = .hudWindow

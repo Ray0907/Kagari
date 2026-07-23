@@ -14,8 +14,8 @@ to meaningful system changes.
   temperature, and process monitoring when the current Mac exposes those counters.
 - Six Kagari reactions: Healthy, Overheated, Fan Boost, Memory Pressure,
   Low Battery, and Recovery.
-- Sustained-temperature detection with hysteresis so short spikes do not produce
-  repeated alerts.
+- Sustained hardware thermal-pressure detection with recovery timing and cooldown
+  so short state changes do not produce repeated alerts.
 - Pointer-following eyes and an interruptible crown flick on press.
 - Reduce Motion and Reduce Transparency support through native accessibility
   environment values.
@@ -53,29 +53,50 @@ the maintainer's Developer ID signing and notarization configuration.
 swift test
 ```
 
-Tests cover status priority, sustained overheating, temperature hysteresis, metric
-formatting, and a live system-sampling smoke test.
+Tests cover status priority, sustained thermal pressure, recovery cooldown, SMC
+decoding, metric formatting, and live system-sampling behavior.
 
 ## Sensor availability
 
 Kagari never invents unavailable data.
 
-| Metric | Source | Availability |
-| --- | --- | --- |
-| CPU | Mach processor statistics | All supported Macs |
-| Memory | Mach VM statistics | All supported Macs |
-| Disk | File-system attributes | All supported Macs |
-| Network | `getifaddrs` counters | All supported Macs |
-| Battery | IOPowerSources | Portable Macs |
-| Thermal pressure | `ProcessInfo.thermalState` | All supported Macs |
-| Processes | libproc task information | Processes visible to the current user |
-| GPU | IOAccelerator performance statistics | Best effort by GPU and macOS version |
-| Temperature | AppleSMC keys | Best effort by Mac model |
-| Fans | AppleSMC keys | Best effort; fanless Macs report unavailable |
+| Metric | Source | Contract | Availability |
+| --- | --- | --- | --- |
+| CPU | Mach processor statistics | Public | All supported Macs |
+| Memory | Mach VM statistics | Public | All supported Macs |
+| Disk | File-system attributes | Public | All supported Macs |
+| Network | `getifaddrs` counters | Public | All supported Macs |
+| Battery | IOPowerSources | Public | Portable Macs |
+| Thermal pressure | `ProcessInfo.thermalState` | Public | All supported Macs |
+| Processes | libproc task information | Public | User-visible processes |
+| GPU | IOAccelerator registry statistics | Undocumented | Best effort |
+| Temperature | AppleSMC keys | Undocumented | Best effort by model |
+| Fans | AppleSMC keys | Undocumented | Best effort; fanless Macs omit it |
 
 GPU and SMC counters are not stable public contracts across every Mac model. The UI
 shows `Unavailable` when a value cannot be read and still reports public
 thermal-pressure state.
+
+The hardware-aware `ProcessInfo.thermalState` signal is the sole trigger for the
+Overheated character reaction. A sustained `serious` state triggers it after 20
+seconds; recovery uses the operating system's model-specific state transition and
+a 60-second cooldown. Raw SMC temperatures remain visible as data but never pretend
+to define the thermal limit of every Mac. A `critical` state suppresses Kagari
+entirely so the explicit alert remains authoritative.
+
+### Tested hardware
+
+| Model | macOS | Public metrics | GPU | Temperature | Fans |
+| --- | --- | --- | --- | --- | --- |
+| Mac16,1 | 26.5 | Verified | Verified | Unavailable | Unavailable |
+| Other Apple silicon | 14+ | Expected | Unverified | Unverified | Unverified |
+| Intel Mac | 14+ | Expected | Unverified | Unverified | Unverified |
+
+Unsupported or unreadable counters return `Unavailable`; they never block the rest
+of a sample. `SMCValueDecoderTests` covers fixed-point parsing without requiring
+specific hardware. The sampling-cost test reports the average time for 12 complete
+samples and enforces a one-second upper safety bound. A reference debug run on the
+Mac16,1 above averaged 4.70 ms per complete sample.
 
 ## Architecture
 
@@ -93,8 +114,8 @@ Mach / IOKit / libproc / getifaddrs
       Dashboard        Menu Bar HUD
 ```
 
-`KagariStatusEngine` owns reaction priority, sustained conditions, hysteresis, and
-recovery timing. Both UI surfaces consume its single `KagariReaction` result.
+`KagariStatusEngine` owns reaction priority, sustained conditions, recovery timing,
+and cooldown. Both UI surfaces consume its single `KagariReaction` result.
 
 ## Privacy and resource use
 

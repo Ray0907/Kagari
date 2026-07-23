@@ -4,17 +4,15 @@ import Testing
 
 @Suite("Kagari status engine")
 struct StatusEngineTests {
-	@Test("Sustained high temperature activates the overheated reaction")
-	func activatesOverheatedAfterSustainedTemperature() {
+	@Test("Sustained hardware thermal pressure activates overheating")
+	func activatesOverheatedAfterSustainedThermalPressure() {
 		var engine_status = KagariStatusEngine(
 			thresholds: .init(
-				temperature_overheat: 90,
-				temperature_recovery: 82,
-				duration_overheat: 120
+				duration_serious: 120
 			)
 		)
 		let time_start = Date(timeIntervalSince1970: 1_000)
-		let snapshot_hot = SystemSnapshot.fixture(temperature_celsius: 94)
+		let snapshot_hot = SystemSnapshot.fixture(thermal_state: .serious)
 
 		#expect(engine_status.evaluate(snapshot_hot, at: time_start) == .healthy)
 		#expect(
@@ -31,21 +29,19 @@ struct StatusEngineTests {
 		)
 	}
 
-	@Test("Critical thermal pressure bypasses the sustained-temperature delay")
-	func activatesOverheatedImmediatelyForCriticalThermalPressure() {
+	@Test("Critical thermal pressure suppresses companion reactions")
+	func suppressesReactionForCriticalThermalPressure() {
 		var engine_status = KagariStatusEngine()
 		let snapshot_critical = SystemSnapshot.fixture(thermal_state: .critical)
 
-		#expect(engine_status.evaluate(snapshot_critical) == .overheated)
+		#expect(engine_status.evaluate(snapshot_critical) == .healthy)
 	}
 
-	@Test("Temperature hysteresis prevents rapid state flapping")
-	func keepsOverheatedUntilRecoveryThreshold() {
+	@Test("Thermal recovery and cooldown prevent rapid state flapping")
+	func keepsRecoveryDuringThermalCooldown() {
 		var engine_status = KagariStatusEngine(
 			thresholds: .init(
-				temperature_overheat: 90,
-				temperature_recovery: 82,
-				duration_overheat: 0,
+				duration_serious: 0,
 				duration_recovery: 8
 			)
 		)
@@ -53,25 +49,25 @@ struct StatusEngineTests {
 
 		#expect(
 			engine_status.evaluate(
-				.fixture(temperature_celsius: 94),
+				.fixture(thermal_state: .serious),
 				at: time_start
 			) == .overheated
 		)
 		#expect(
 			engine_status.evaluate(
-				.fixture(temperature_celsius: 85),
+				.fixture(thermal_state: .serious),
 				at: time_start.addingTimeInterval(2)
 			) == .overheated
 		)
 		#expect(
 			engine_status.evaluate(
-				.fixture(temperature_celsius: 81),
+				.fixture(thermal_state: .nominal),
 				at: time_start.addingTimeInterval(3)
 			) == .recovery
 		)
 		#expect(
 			engine_status.evaluate(
-				.fixture(temperature_celsius: 81),
+				.fixture(thermal_state: .serious),
 				at: time_start.addingTimeInterval(11)
 			) == .healthy
 		)
@@ -87,6 +83,69 @@ struct StatusEngineTests {
 		)
 
 		#expect(engine_status.evaluate(snapshot_competing) == .memoryPressure)
+	}
+
+	@Test("Cooldown prevents a recovered heat alert from immediately restarting")
+	func appliesCooldownAfterHeatRecovery() {
+		var engine_status = KagariStatusEngine(
+			thresholds: .init(
+				duration_serious: 0,
+				duration_recovery: 2,
+				duration_cooldown: 30
+			)
+		)
+		let time_start = Date(timeIntervalSince1970: 3_000)
+
+		#expect(
+			engine_status.evaluate(
+				.fixture(thermal_state: .serious),
+				at: time_start
+			) == .overheated
+		)
+		#expect(
+			engine_status.evaluate(
+				.fixture(thermal_state: .nominal),
+				at: time_start.addingTimeInterval(1)
+			) == .recovery
+		)
+		#expect(
+			engine_status.evaluate(
+				.fixture(thermal_state: .serious),
+				at: time_start.addingTimeInterval(10)
+			) == .healthy
+		)
+	}
+
+	@Test("Hardware thermal pressure uses its own sustained threshold")
+	func usesHardwareThermalPressureThreshold() {
+		var engine_status = KagariStatusEngine(
+			thresholds: .init(
+				duration_serious: 20
+			)
+		)
+		let time_start = Date(timeIntervalSince1970: 4_000)
+		let snapshot_serious = SystemSnapshot.fixture(thermal_state: .serious)
+
+		#expect(engine_status.evaluate(snapshot_serious, at: time_start) == .healthy)
+		#expect(
+			engine_status.evaluate(
+				snapshot_serious,
+				at: time_start.addingTimeInterval(20)
+			) == .overheated
+		)
+	}
+
+	@Test("A raw temperature never substitutes for the hardware thermal policy")
+	func ignoresRawTemperatureForReactionPolicy() {
+		var engine_status = KagariStatusEngine(
+			thresholds: .init(duration_serious: 0)
+		)
+		let snapshot_temperature_only = SystemSnapshot.fixture(
+			temperature_celsius: 105,
+			thermal_state: .nominal
+		)
+
+		#expect(engine_status.evaluate(snapshot_temperature_only) == .healthy)
 	}
 }
 

@@ -12,7 +12,9 @@ Thanks for helping Kagari watch over more Macs.
 ## Code style
 
 - Keep system APIs behind the `SystemSampler` seam.
-- Test behavior through public interfaces.
+- Test observable behavior through module-level seams. Because Kagari is an
+  executable target, tests may use `@testable` to reach those seams, but should not
+  assert private storage or implementation order.
 - Use tabs with a four-space display width.
 - Keep lines at or below 100 characters.
 - Keep user-facing status text direct, calm, and specific.

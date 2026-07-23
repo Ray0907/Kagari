@@ -11,7 +11,11 @@ private enum DashboardSection: String, CaseIterable, Identifiable {
 
 struct DashboardView: View {
 	@Environment(\.colorScheme) private var color_scheme
+	@Environment(\.accessibilityReduceMotion) private var should_reduce_motion
 	@EnvironmentObject private var monitor_system: SystemMonitor
+	@AppStorage("characterVisible") private var character_visible = true
+	@AppStorage("characterStateReactionsEnabled")
+	private var state_reactions_enabled = true
 	@State private var section_selected = DashboardSection.overview
 
 	private let columns_dashboard = [
@@ -100,16 +104,18 @@ struct DashboardView: View {
 					reaction_current: monitor_system.reaction_current
 				)
 				.animation(
-					KagariTheme.spring,
+					should_reduce_motion
+						? .easeOut(duration: 0.14)
+						: KagariTheme.spring,
 					value: monitor_system.reaction_current
 				)
 
 				ForEach(primaryCards + secondaryCards) { card_metric in
-					metricCard(card_metric)
+					makeMetricCard(card_metric)
 				}
 
 				ForEach(sensorCards.suffix(2)) { card_metric in
-					metricCard(card_metric)
+					makeMetricCard(card_metric)
 				}
 			}
 
@@ -123,7 +129,7 @@ struct DashboardView: View {
 		VStack(spacing: 12) {
 			LazyVGrid(columns: columns_dashboard, spacing: 12) {
 				ForEach(primaryCards + secondaryCards) { card_metric in
-					metricCard(card_metric)
+					makeMetricCard(card_metric)
 				}
 			}
 
@@ -138,13 +144,20 @@ struct DashboardView: View {
 		VStack(spacing: 12) {
 			LazyVGrid(columns: columns_dashboard, spacing: 12) {
 				ForEach(sensorCards) { card_metric in
-					metricCard(card_metric)
+					makeMetricCard(card_metric)
 				}
 			}
 
 			HStack(alignment: .top, spacing: 14) {
-				KagariView(reaction: monitor_system.reaction_current)
-					.frame(width: 120)
+				if character_visible
+					&& monitor_system.snapshot_current.thermal_state != .critical {
+					KagariView(
+						reaction: state_reactions_enabled
+							? monitor_system.reaction_current
+							: .healthy
+					)
+						.frame(width: 120)
+				}
 				VStack(alignment: .leading, spacing: 8) {
 					Text("Sensor availability")
 						.font(.headline)
@@ -185,7 +198,7 @@ struct DashboardView: View {
 		)
 	}
 
-	private func metricCard(_ card_metric: MetricPresentation) -> some View {
+	private func makeMetricCard(_ card_metric: MetricPresentation) -> some View {
 		MetricCard(
 			title_metric: card_metric.title,
 			icon_metric: card_metric.icon,
@@ -193,7 +206,10 @@ struct DashboardView: View {
 			detail_metric: card_metric.detail,
 			tint_metric: card_metric.tint,
 			values_history: card_metric.history,
-			progress_metric: card_metric.progress
+			progress_metric: card_metric.progress,
+			range_history: card_metric.history_range,
+			threshold_history: card_metric.history_threshold,
+			caption_history: card_metric.history_caption
 		)
 	}
 }

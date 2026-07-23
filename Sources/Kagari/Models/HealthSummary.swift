@@ -34,6 +34,15 @@ struct HealthSummary {
 			score_current -= 10
 		}
 
+		if snapshot_current.thermal_state == .critical {
+			return HealthSummary(
+				score: max(0, score_current),
+				title: "Critical",
+				detail: "macOS reports critical thermal pressure",
+				tint: KagariTheme.coral
+			)
+		}
+
 		switch reaction_current {
 		case .healthy:
 			return HealthSummary(

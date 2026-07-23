@@ -19,7 +19,7 @@ struct KagariView: View {
 			let offset_eyes = getEyeOffset(in: size_view)
 
 			ZStack {
-				bodyShape(size_view)
+				makeBodyShape(size_view)
 				.scaleEffect(
 					x: reaction == .memoryPressure ? 0.82 : 1,
 					y: reaction == .lowBattery ? 0.93 : 1,
@@ -27,17 +27,17 @@ struct KagariView: View {
 				)
 				.rotationEffect(.degrees(getStatusRotation() + rotation_flick))
 
-				face(size_view, eye_offset: offset_eyes)
+				makeFace(size_view, eye_offset: offset_eyes)
 					.opacity(reaction == .fanBoost ? 0.94 : 1)
 
 				if reaction == .overheated {
-					thermometer(size_view)
+					makeThermometer(size_view)
 				}
 				if reaction == .fanBoost {
-					airflow(size_view)
+					makeAirflow(size_view)
 				}
 				if reaction == .recovery {
-					recoveryPuff(size_view)
+					makeRecoveryPuff(size_view)
 				}
 			}
 			.contentShape(Rectangle())
@@ -69,7 +69,7 @@ struct KagariView: View {
 		}
 	}
 
-	private func bodyShape(_ size_view: CGSize) -> some View {
+	private func makeBodyShape(_ size_view: CGSize) -> some View {
 		let tint_rim = getRimColor()
 		let tint_core = getCoreColor()
 
@@ -128,23 +128,23 @@ struct KagariView: View {
 		}
 	}
 
-	private func face(
+	private func makeFace(
 		_ size_view: CGSize,
 		eye_offset: CGSize
 	) -> some View {
 		VStack(spacing: size_view.height * 0.04) {
 			HStack(spacing: size_view.width * 0.20) {
-				eye(size_view, offset: eye_offset)
+				makeEye(size_view, offset: eye_offset)
 				.rotationEffect(.degrees(getEyeRotation(is_left: true)))
-				eye(size_view, offset: eye_offset)
+				makeEye(size_view, offset: eye_offset)
 				.rotationEffect(.degrees(getEyeRotation(is_left: false)))
 			}
-			mouth(size_view)
+			makeMouth(size_view)
 		}
 		.offset(y: size_view.height * 0.18)
 	}
 
-	private func eye(_ size_view: CGSize, offset offset_eye: CGSize) -> some View {
+	private func makeEye(_ size_view: CGSize, offset offset_eye: CGSize) -> some View {
 		Capsule()
 			.fill(Color.black.opacity(0.82))
 			.frame(
@@ -161,7 +161,7 @@ struct KagariView: View {
 	}
 
 	@ViewBuilder
-	private func mouth(_ size_view: CGSize) -> some View {
+	private func makeMouth(_ size_view: CGSize) -> some View {
 		switch reaction {
 		case .overheated:
 			Capsule()
@@ -191,7 +191,7 @@ struct KagariView: View {
 		}
 	}
 
-	private func thermometer(_ size_view: CGSize) -> some View {
+	private func makeThermometer(_ size_view: CGSize) -> some View {
 		HStack(spacing: 0) {
 			Capsule()
 				.fill(Color(nsColor: .controlBackgroundColor))
@@ -221,7 +221,7 @@ struct KagariView: View {
 		.shadow(color: .black.opacity(0.22), radius: 3, y: 2)
 	}
 
-	private func airflow(_ size_view: CGSize) -> some View {
+	private func makeAirflow(_ size_view: CGSize) -> some View {
 		VStack(spacing: size_view.height * 0.055) {
 			Capsule()
 				.frame(width: size_view.width * 0.24, height: 2)
@@ -235,7 +235,7 @@ struct KagariView: View {
 		)
 	}
 
-	private func recoveryPuff(_ size_view: CGSize) -> some View {
+	private func makeRecoveryPuff(_ size_view: CGSize) -> some View {
 		HStack(spacing: -size_view.width * 0.02) {
 			Circle().frame(width: size_view.width * 0.08)
 			Circle().frame(width: size_view.width * 0.11)
