@@ -47,6 +47,54 @@ open .build/Kagari.app
 The build script creates an ad-hoc signed local app. Distribution builds will need
 the maintainer's Developer ID signing and notarization configuration.
 
+## Build a DMG
+
+Build a universal DMG for Apple silicon and Intel Macs:
+
+```sh
+./Scripts/build-dmg.sh
+```
+
+The output is written to `dist/Kagari-<version>.dmg`. Without a signing identity,
+the app is ad-hoc signed and the DMG is intended only for local testing.
+
+For a public build, import a `Developer ID Application` certificate into Keychain
+Access and save notarization credentials with `notarytool`:
+
+```sh
+xcrun notarytool store-credentials kagari-notary
+
+KAGARI_CODE_SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
+KAGARI_NOTARY_PROFILE="kagari-notary" \
+./Scripts/build-dmg.sh
+```
+
+This signs the app with Hardened Runtime and a secure timestamp, signs the DMG,
+submits it to Apple's notary service, and staples the accepted ticket.
+
+## Publish an ad-hoc release
+
+The `Release Ad Hoc DMG` GitHub Actions workflow runs for tags in
+`vMAJOR.MINOR.PATCH` format. It does not require an Apple Developer Program
+membership or any repository secrets. Push a version tag:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The workflow tests the project, creates an ad-hoc signed universal DMG, verifies
+its contents and both architectures, generates a SHA-256 checksum, and publishes
+both files to the matching GitHub Release. The tag version is written into the
+app's bundle metadata, and the workflow run number is used as the build number.
+
+Because this build is not signed with a Developer ID or notarized by Apple,
+Gatekeeper warns users when they first open it. After copying Kagari to
+`Applications`, Control-click or right-click the app and choose `Open`. If macOS
+still blocks it, open `System Settings > Privacy & Security` and choose
+`Open Anyway`. Only bypass Gatekeeper for a DMG downloaded from this repository;
+do not disable Gatekeeper globally.
+
 ## Test
 
 ```sh

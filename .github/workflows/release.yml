@@ -1,0 +1,102 @@
+name: Release Ad Hoc DMG
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Validate release version
+        shell: bash
+        run: |
+          version_app="${GITHUB_REF_NAME#v}"
+          if [[ ! "$version_app" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Release tags must use vMAJOR.MINOR.PATCH." >&2
+            exit 1
+          fi
+          echo "KAGARI_VERSION=$version_app" >> "$GITHUB_ENV"
+          echo "KAGARI_BUILD_NUMBER=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          echo "KAGARI_ARCHITECTURES=arm64 x86_64" >> "$GITHUB_ENV"
+
+      - name: Run tests
+        run: swift test
+
+      - name: Install packaging dependency
+        shell: bash
+        run: |
+          if ! command -v magick >/dev/null 2>&1; then
+            brew install imagemagick
+          fi
+
+      - name: Build ad-hoc signed DMG
+        run: ./Scripts/build-dmg.sh "$KAGARI_VERSION"
+
+      - name: Verify release asset
+        shell: bash
+        run: |
+          path_dmg="dist/Kagari-$KAGARI_VERSION.dmg"
+          path_mount="$RUNNER_TEMP/Kagari-verify"
+          mounted_dmg=0
+          cleanup() {
+            if (( mounted_dmg == 1 )); then
+              hdiutil detach "$path_mount" -quiet
+            fi
+          }
+          trap cleanup EXIT
+
+          hdiutil verify "$path_dmg"
+          mkdir -p "$path_mount"
+          hdiutil attach "$path_dmg" \
+            -nobrowse \
+            -readonly \
+            -mountpoint "$path_mount" \
+            -quiet
+          mounted_dmg=1
+
+          test -d "$path_mount/Kagari.app"
+          test "$(readlink "$path_mount/Applications")" = "/Applications"
+          codesign --verify --deep --strict --verbose=2 \
+            "$path_mount/Kagari.app"
+
+          architectures="$(lipo -archs \
+            "$path_mount/Kagari.app/Contents/MacOS/Kagari")"
+          [[ "$architectures" == *arm64* ]]
+          [[ "$architectures" == *x86_64* ]]
+
+          (
+            cd dist
+            shasum -a 256 "Kagari-$KAGARI_VERSION.dmg" \
+              > "Kagari-$KAGARI_VERSION.dmg.sha256"
+          )
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          warning_release="This build is ad-hoc signed and is not notarized by Apple."
+          warning_release+=" macOS will require users to explicitly approve opening the app."
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/Kagari-$KAGARI_VERSION.dmg#Kagari $KAGARI_VERSION for macOS" \
+            "dist/Kagari-$KAGARI_VERSION.dmg.sha256#SHA-256 checksum" \
+            --verify-tag \
+            --title "Kagari $KAGARI_VERSION" \
+            --notes "$warning_release" \
+            --generate-notes
