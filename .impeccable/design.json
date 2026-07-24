@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-07-24T20:55:31+08:00",
+  "title": "Design System: Kagari",
+  "extensions": {
+    "colorMeta": {
+      "graphite-deep": {
+        "role": "neutral",
+        "displayName": "Graphite Deep",
+        "canonical": "#0f1314"
+      },
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "#131618"
+      },
+      "graphite-raised": {
+        "role": "neutral",
+        "displayName": "Graphite Raised",
+        "canonical": "#1d2325"
+      },
+      "graphite-soft": {
+        "role": "neutral",
+        "displayName": "Graphite Soft",
+        "canonical": "#252c2e"
+      },
+      "text-dimmed": {
+        "role": "neutral",
+        "displayName": "Dimmed Text",
+        "canonical": "#7d8984"
+      },
+      "mint-rim": {
+        "role": "primary",
+        "displayName": "Mint Rim",
+        "canonical": "#5cdba8"
+      },
+      "mint-soft": {
+        "role": "primary",
+        "displayName": "Mint Soft",
+        "canonical": "#98f0ca"
+      },
+      "amber-core": {
+        "role": "secondary",
+        "displayName": "Amber Core",
+        "canonical": "#ffad4d"
+      },
+      "coral-alert": {
+        "role": "tertiary",
+        "displayName": "Coral Alert",
+        "canonical": "#ff593d"
+      },
+      "signal-blue": {
+        "role": "tertiary",
+        "displayName": "Signal Blue",
+        "canonical": "#598fff"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Watchfire Display",
+        "purpose": "Short product theses and major section statements."
+      },
+      "body": {
+        "displayName": "Native Body",
+        "purpose": "Clear product explanations and release caveats."
+      },
+      "label": {
+        "displayName": "Instrument Label",
+        "purpose": "Metrics, availability states, and technical metadata."
+      }
+    },
+    "shadows": [
+      {
+        "name": "window-lift",
+        "value": "0 32px 100px rgba(0,0,0,.48)",
+        "purpose": "The principal app-window image only."
+      },
+      {
+        "name": "watchfire-glow",
+        "value": "0 0 72px rgba(255,173,77,.22)",
+        "purpose": "The Kagari core."
+      },
+      {
+        "name": "active-signal",
+        "value": "0 0 24px rgba(92,219,168,.24)",
+        "purpose": "Selected metric paths and primary focus."
+      }
+    ],
+    "motion": [
+      {
+        "name": "spring",
+        "value": "cubic-bezier(.2,.8,.2,1)",
+        "purpose": "Short state changes that echo the native spring."
+      },
+      {
+        "name": "signal-drift",
+        "value": "12s linear infinite",
+        "purpose": "One bounded data-path motion in the hero."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "800px"
+      },
+      {
+        "name": "wide",
+        "value": "1200px"
+      }
+    ],
+    "narrative": {
+      "northStar": "The Watchfire Console",
+      "rules": [
+        "Accent color must correspond to an action, metric, or real status.",
+        "Only one dominant object lifts from the page in a viewport.",
+        "Coral is reserved for verified warnings."
+      ],
+      "dos": [
+        "Use real screenshots and Kagari product assets.",
+        "Make sensor availability and release caveats explicit."
+      ],
+      "donts": [
+        "Do not fabricate proof or device coverage.",
+        "Do not use generic floating feature-icon grids."
+      ]
+    }
+  }
+}

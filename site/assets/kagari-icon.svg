@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024"
+	viewBox="0 0 1024 1024">
+	<defs>
+		<filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+			<feDropShadow dx="0" dy="26" stdDeviation="34"
+				flood-color="#000000" flood-opacity="0.52"/>
+		</filter>
+	</defs>
+
+	<rect x="32" y="32" width="960" height="960" rx="220"
+		fill="#1d2325"/>
+	<path d="M482 151
+		C483 220 529 259 558 322
+		C602 319 628 279 660 235
+		C697 382 835 439 829 633
+		C824 811 693 897 512 897
+		C331 897 198 811 195 633
+		C192 447 399 390 482 151Z"
+		fill="#30383a" stroke="#6fe0b3" stroke-opacity="0.88"
+		stroke-width="12" filter="url(#shadow)"/>
+	<path d="M451 209 C454 261 493 301 523 358"
+		fill="none" stroke="#ffffff" stroke-opacity="0.18"
+		stroke-width="24" stroke-linecap="round"/>
+	<ellipse cx="512" cy="655" rx="236" ry="216"
+		fill="#f3a13c" opacity="0.22"/>
+	<ellipse cx="512" cy="655" rx="172" ry="158"
+		fill="#f3a13c" opacity="0.46"/>
+	<ellipse cx="512" cy="655" rx="105" ry="96"
+		fill="#ffd27a" opacity="0.86"/>
+	<ellipse cx="428" cy="608" rx="28" ry="38" fill="#111516"/>
+	<ellipse cx="596" cy="608" rx="28" ry="38" fill="#111516"/>
+	<circle cx="419" cy="596" r="8" fill="#ffffff" fill-opacity="0.8"/>
+	<circle cx="587" cy="596" r="8" fill="#ffffff" fill-opacity="0.8"/>
+	<path d="M445 699 Q512 746 579 699" fill="none"
+		stroke="#171a1b" stroke-opacity="0.76" stroke-width="15"
+		stroke-linecap="round"/>
+</svg>
