@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<!--
+	THESIS: Kagari translates Mac signals into one living status, refusing the usual
+	feature-card landing page.
+	OWN-WORLD: Graphite instrument fields, mint signal paths, an amber watchfire,
+	continuous macOS corners, and precise metric labels.
+	STORY: Recognize the companion, see the real dashboard, trust the local and honest
+	sensor contract, then download from GitHub.
+	FIRST VIEWPORT: Product copy and CTA anchor the left; an interactive reaction core,
+	routed signals, and the real dashboard form one connected instrument on the right.
+	FORM: "Status Core meets Signal Observatory," grounded structure 5 with a
+	character-first staging; seed cf019a21.
+	-->
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#0f1314">
+	<meta
+		name="description"
+		content="Kagari is a local-first, open-source macOS status monitor with a
+		dashboard, menu bar HUD, and a watchfire that reacts to your Mac."
+	>
+	<meta property="og:type" content="website">
+	<meta property="og:title" content="Kagari — Know what your Mac is feeling.">
+	<meta
+		property="og:description"
+		content="A local-first macOS status monitor. No telemetry. No accounts.
+		No cloud history."
+	>
+	<meta
+		property="og:image"
+		content="https://ray0907.github.io/Kagari/assets/og-kagari.jpg"
+	>
+	<meta property="og:url" content="https://ray0907.github.io/Kagari/">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="Kagari — Know what your Mac is feeling.">
+	<meta
+		name="twitter:description"
+		content="A local-first, open-source status monitor for macOS."
+	>
+	<meta
+		name="twitter:image"
+		content="https://ray0907.github.io/Kagari/assets/og-kagari.jpg"
+	>
+	<title>Kagari — A living status monitor for your Mac</title>
+	<link rel="icon" href="assets/kagari-icon.svg" type="image/svg+xml">
+	<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+	<a class="skip-link" href="#main-content">Skip to content</a>
+
+	<header class="site-header">
+		<nav class="site-nav" aria-label="Primary navigation">
+			<a class="brand" href="#top" aria-label="Kagari home">
+				<img src="assets/kagari-icon.svg" alt="" width="40" height="40">
+				<span>Kagari</span>
+			</a>
+
+			<button
+				class="menu-toggle"
+				type="button"
+				aria-expanded="false"
+				aria-controls="nav-links"
+			>
+				<span class="sr-only">Open navigation</span>
+				<span aria-hidden="true"></span>
+				<span aria-hidden="true"></span>
+			</button>
+
+			<div class="nav-links" id="nav-links">
+				<a href="#reactions">Reactions</a>
+				<a href="#signals">Signals</a>
+				<a href="#privacy">Privacy</a>
+				<a
+					class="nav-download"
+					href="https://github.com/Ray0907/Kagari/releases/latest"
+				>
+					Download
+				</a>
+			</div>
+		</nav>
+	</header>
+
+	<main id="main-content">
+		<section class="hero" id="top">
+			<div class="hero-copy">
+				<p class="release-kicker">
+					<span class="status-light" aria-hidden="true"></span>
+					Open source · macOS 14+
+				</p>
+				<h1>Know what your Mac is <span>feeling.</span></h1>
+				<p class="hero-lede">
+					Kagari turns live system signals into a native dashboard, a compact
+					menu bar HUD, and a watchfire you can understand at a glance.
+				</p>
+				<div class="hero-actions">
+					<a
+						class="button button-primary"
+						href="https://github.com/Ray0907/Kagari/releases/latest"
+					>
+						<svg aria-hidden="true" viewBox="0 0 24 24">
+							<path
+								d="M12 3v11m0 0 4-4m-4 4-4-4M5 14v4a2 2 0 0 0 2 2h10
+								a2 2 0 0 0 2-2v-4"
+							/>
+						</svg>
+						Download for macOS
+					</a>
+					<a
+						class="button button-secondary"
+						href="https://github.com/Ray0907/Kagari"
+					>
+						<svg aria-hidden="true" viewBox="0 0 24 24">
+							<path
+								d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6
+								6.8-7A5.4 5.4 0 0 0 19.4 4 5 5 0 0 0 19.3.5
+								S18.2.1 15 1.8a13.4 13.4 0 0 0-6 0C5.8.1 4.7.5
+								4.7.5A5 5 0 0 0 4.6 4a5.4 5.4 0 0 0-1.4 3.7
+								c0 5.4 3.5 6.5 6.8 7A4.8 4.8 0 0 0 9 18v4
+								m0-3c-5 .9-5-2.5-7-3"
+							/>
+						</svg>
+						View source
+					</a>
+				</div>
+				<div class="build-note">
+					<span class="build-note-icon" aria-hidden="true">i</span>
+					<p>
+						<strong>Early 0.1.0 build</strong>
+						Ad-hoc signed and not notarized.
+						<a href="#release-note">Read before opening.</a>
+					</p>
+				</div>
+			</div>
+
+			<div
+				class="reaction-demo"
+				id="reaction-demo"
+				data-reaction="healthy"
+				aria-labelledby="reaction-heading"
+			>
+				<svg
+					class="signal-paths"
+					viewBox="0 0 900 720"
+					aria-hidden="true"
+					preserveAspectRatio="none"
+				>
+					<path d="M18 112H240C292 112 288 245 352 245H430"/>
+					<path d="M62 605H208C290 605 286 467 371 467H445"/>
+					<path d="M485 358H705C785 358 760 530 875 530"/>
+				</svg>
+
+				<div class="signal-chip signal-chip-cpu">
+					<span class="signal-icon signal-mint" aria-hidden="true"></span>
+					<span>CPU</span>
+					<small>PUBLIC</small>
+				</div>
+				<div class="signal-chip signal-chip-memory">
+					<span class="signal-icon signal-blue" aria-hidden="true"></span>
+					<span>MEMORY</span>
+					<small>PUBLIC</small>
+				</div>
+				<div class="signal-chip signal-chip-fans">
+					<span class="signal-icon signal-amber" aria-hidden="true"></span>
+					<span>FANS</span>
+					<small>BEST EFFORT</small>
+				</div>
+
+				<div class="reaction-core">
+					<div class="core-halo" aria-hidden="true"></div>
+					<svg
+						class="kagari-character"
+						viewBox="150 110 730 820"
+						role="img"
+						aria-labelledby="kagari-character-title"
+					>
+						<title id="kagari-character-title">
+							Kagari, currently healthy
+						</title>
+						<defs>
+							<linearGradient id="body-fill" x1="0" y1="0" x2="1" y2="1">
+								<stop offset="0" stop-color="#586264"/>
+								<stop offset=".45" stop-color="#30383a"/>
+								<stop offset="1" stop-color="#15191a"/>
+							</linearGradient>
+							<radialGradient id="core-fill">
+								<stop offset="0" stop-color="#ffd27a"/>
+								<stop offset=".45" stop-color="#f3a13c"/>
+								<stop offset="1" stop-color="#f3a13c" stop-opacity=".15"/>
+							</radialGradient>
+						</defs>
+						<path
+							class="flame-body"
+							d="M482 151C483 220 529 259 558 322C602 319 628 279
+							660 235C697 382 835 439 829 633C824 811 693 897 512
+							897C331 897 198 811 195 633C192 447 399 390 482 151Z"
+							fill="url(#body-fill)"
+						/>
+						<path
+							class="flame-highlight"
+							d="M451 209C454 261 493 301 523 358"
+						/>
+						<ellipse
+							class="core-glow"
+							cx="512"
+							cy="655"
+							rx="230"
+							ry="210"
+							fill="url(#core-fill)"
+						/>
+						<g class="face">
+							<g class="eyes">
+								<ellipse cx="428" cy="608" rx="28" ry="38"/>
+								<ellipse cx="596" cy="608" rx="28" ry="38"/>
+								<circle cx="419" cy="596" r="8"/>
+								<circle cx="587" cy="596" r="8"/>
+							</g>
+							<path
+								class="mouth mouth-smile"
+								d="M445 699Q512 746 579 699"
+							/>
+							<path
+								class="mouth mouth-flat"
+								d="M458 712Q512 697 566 712"
+							/>
+							<ellipse
+								class="mouth mouth-open"
+								cx="512"
+								cy="712"
+								rx="30"
+								ry="20"
+							/>
+						</g>
+						<g class="thermometer">
+							<rect x="590" y="730" width="124" height="34" rx="17"/>
+							<circle cx="716" cy="747" r="28"/>
+						</g>
+						<g class="airflow">
+							<path d="M740 440h88M764 485h64M733 530h95"/>
+						</g>
+					</svg>
+					<button class="flick-control" type="button">
+						<span class="sr-only">Make Kagari flick its crown</span>
+					</button>
+				</div>
+
+				<div class="reaction-readout" aria-live="polite">
+					<p class="reaction-name" id="reaction-heading">Healthy</p>
+					<p class="reaction-detail">
+						All available checks look normal.
+					</p>
+				</div>
+
+				<div class="reaction-selector" aria-label="Preview Kagari reactions">
+					<button
+						type="button"
+						data-reaction-option="healthy"
+						aria-pressed="true"
+					>
+						<span class="selector-dot selector-mint" aria-hidden="true"></span>
+						Healthy
+					</button>
+					<button
+						type="button"
+						data-reaction-option="overheated"
+						aria-pressed="false"
+					>
+						<span class="selector-dot selector-coral" aria-hidden="true"></span>
+						Overheated
+					</button>
+					<button
+						type="button"
+						data-reaction-option="fanBoost"
+						aria-pressed="false"
+					>
+						<span class="selector-dot selector-amber" aria-hidden="true"></span>
+						Fan Boost
+					</button>
+					<button
+						type="button"
+						data-reaction-option="memoryPressure"
+						aria-pressed="false"
+					>
+						<span class="selector-dot selector-amber" aria-hidden="true"></span>
+						Memory
+					</button>
+					<button
+						type="button"
+						data-reaction-option="lowBattery"
+						aria-pressed="false"
+					>
+						<span class="selector-dot selector-dim" aria-hidden="true"></span>
+						Low Battery
+					</button>
+					<button
+						type="button"
+						data-reaction-option="recovery"
+						aria-pressed="false"
+					>
+						<span class="selector-dot selector-mint" aria-hidden="true"></span>
+						Recovery
+					</button>
+				</div>
+
+				<figure class="hero-dashboard">
+					<div class="window-chrome" aria-hidden="true">
+						<span></span><span></span><span></span>
+						<small>LIVE SYSTEM SNAPSHOT</small>
+					</div>
+					<img
+						src="assets/dashboard.webp"
+						alt="Kagari dashboard showing health, CPU, GPU, memory, disk,
+						network, fan, battery, and process readings"
+						width="1162"
+						height="732"
+					>
+				</figure>
+			</div>
+		</section>
+
+		<section class="truth-band" aria-label="Privacy summary">
+			<p>Local. Honest. Alive.</p>
+			<ul>
+				<li>No telemetry</li>
+				<li>No accounts</li>
+				<li>No cloud history</li>
+				<li>No admin permission</li>
+			</ul>
+		</section>
+
+		<section class="reactions-section" id="reactions">
+			<div class="section-intro">
+				<p class="section-label">THE WATCHFIRE</p>
+				<h2>Six reactions.<br>One shared truth.</h2>
+				<p>
+					The dashboard and menu bar read the same status engine. When your
+					Mac changes, Kagari changes with it—without turning every spike into
+					an alarm.
+				</p>
+			</div>
+			<div class="reaction-sequence" aria-label="Kagari reaction sequence">
+				<div class="sequence-track" aria-hidden="true"></div>
+				<article class="reaction-beat beat-healthy">
+					<span class="beat-index">01</span>
+					<img src="assets/kagari-icon.svg" alt="" width="92" height="92">
+					<div>
+						<h3>Healthy</h3>
+						<p>Available checks look normal.</p>
+					</div>
+				</article>
+				<article class="reaction-beat beat-overheated">
+					<span class="beat-index">02</span>
+					<div class="mini-flame mini-flame-coral" aria-hidden="true">!</div>
+					<div>
+						<h3>Overheated</h3>
+						<p>Sustained hardware thermal pressure.</p>
+					</div>
+				</article>
+				<article class="reaction-beat beat-fans">
+					<span class="beat-index">03</span>
+					<div class="mini-flame mini-flame-amber" aria-hidden="true">↟</div>
+					<div>
+						<h3>Fan Boost</h3>
+						<p>Available fan readings show the Mac working hard.</p>
+					</div>
+				</article>
+				<article class="reaction-beat beat-memory">
+					<span class="beat-index">04</span>
+					<div class="mini-flame mini-flame-amber" aria-hidden="true">••</div>
+					<div>
+						<h3>Memory Pressure</h3>
+						<p>Memory use has crossed Kagari's pressure threshold.</p>
+					</div>
+				</article>
+				<article class="reaction-beat beat-battery">
+					<span class="beat-index">05</span>
+					<div class="mini-flame mini-flame-dim" aria-hidden="true">−</div>
+					<div>
+						<h3>Low Battery</h3>
+						<p>Battery is low and the Mac is not charging.</p>
+					</div>
+				</article>
+				<article class="reaction-beat beat-recovery">
+					<span class="beat-index">06</span>
+					<div class="mini-flame mini-flame-mint" aria-hidden="true">✓</div>
+					<div>
+						<h3>Recovery</h3>
+						<p>A calm return, with cooldown built in.</p>
+					</div>
+				</article>
+			</div>
+		</section>
+
+		<section class="signals-section" id="signals">
+			<div class="signals-heading">
+				<p class="section-label">ONE SNAPSHOT</p>
+				<h2>Your Mac speaks in signals.<br>Kagari translates.</h2>
+			</div>
+			<div class="signal-pipeline">
+				<div class="source-list">
+					<p class="pipeline-title">MAC SYSTEM APIS</p>
+					<ul>
+						<li><span>CPU</span><small>Mach</small></li>
+						<li><span>Memory</span><small>Mach VM</small></li>
+						<li><span>Network</span><small>getifaddrs</small></li>
+						<li><span>Thermal</span><small>ProcessInfo</small></li>
+						<li class="best-effort">
+							<span>GPU · SMC</span><small>Best effort</small>
+						</li>
+					</ul>
+				</div>
+				<div class="pipeline-connector" aria-hidden="true">
+					<span></span>
+					<svg viewBox="0 0 180 60">
+						<path d="M0 30H168M156 18l12 12-12 12"/>
+					</svg>
+				</div>
+				<div class="snapshot-core">
+					<img src="assets/kagari-icon.svg" alt="" width="112" height="112">
+					<p>SystemSnapshot</p>
+					<small>Sampled locally every two seconds</small>
+				</div>
+				<div class="pipeline-connector" aria-hidden="true">
+					<span></span>
+					<svg viewBox="0 0 180 60">
+						<path d="M0 30H168M156 18l12 12-12 12"/>
+					</svg>
+				</div>
+				<div class="surface-output">
+					<p class="pipeline-title">TWO NATIVE SURFACES</p>
+					<div class="menu-hud" aria-label="Illustration of the menu bar HUD">
+						<span class="hud-mark" aria-hidden="true">♢</span>
+						<span><b>CPU</b> 42%</span>
+						<span><b>MEM</b> 71%</span>
+						<span><b>BAT</b> 80%</span>
+					</div>
+					<div class="dashboard-output">
+						<img
+							src="assets/dashboard.webp"
+							alt=""
+							width="1162"
+							height="732"
+							loading="lazy"
+						>
+						<span>Dashboard</span>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="product-window-section">
+			<div class="window-copy">
+				<p class="section-label">THE FULL PICTURE</p>
+				<h2>See the reading.<br>See the reason.</h2>
+				<p>
+					Open Overview for the answer, Performance for the history,
+					Processes for the cause, and Sensors for what your Mac can expose.
+				</p>
+			</div>
+			<figure class="product-window">
+				<img
+					src="assets/dashboard.webp"
+					alt="Full Kagari dashboard with the Overview tab selected"
+					width="1162"
+					height="732"
+					loading="lazy"
+				>
+				<figcaption>
+					<span>REAL KAGARI DASHBOARD</span>
+					Sensor values vary by Mac model.
+				</figcaption>
+			</figure>
+			<div class="window-callout callout-health">
+				<span aria-hidden="true"></span>
+				<strong>Health first</strong>
+				<small>A single readable summary.</small>
+			</div>
+			<div class="window-callout callout-process">
+				<span aria-hidden="true"></span>
+				<strong>Cause in context</strong>
+				<small>Live processes beside the metrics.</small>
+			</div>
+		</section>
+
+		<section class="privacy-section" id="privacy">
+			<div class="privacy-lock" aria-hidden="true">
+				<svg viewBox="0 0 120 150">
+					<path d="M30 66V48a30 30 0 0 1 60 0v18"/>
+					<rect x="13" y="64" width="94" height="72" rx="22"/>
+					<circle cx="60" cy="99" r="9"/>
+					<path d="M60 108v12"/>
+				</svg>
+			</div>
+			<div class="privacy-copy">
+				<p class="section-label">LOCAL BY DESIGN</p>
+				<h2>Your Mac stays<br>where it belongs.</h2>
+				<p>
+					Kagari samples locally, keeps only a 48-sample in-memory history,
+					and asks for no account or administrator permission. Nothing is
+					collected or transmitted.
+				</p>
+			</div>
+			<div class="privacy-proof" aria-label="Kagari privacy properties">
+				<span>TELEMETRY</span><strong>NONE</strong>
+				<span>ACCOUNT</span><strong>NOT REQUIRED</strong>
+				<span>CLOUD STORAGE</span><strong>NONE</strong>
+				<span>ADMIN ACCESS</span><strong>NOT REQUESTED</strong>
+			</div>
+		</section>
+
+		<section class="sensor-section">
+			<div class="sensor-copy">
+				<p class="section-label">NO MADE-UP NUMBERS</p>
+				<h2>Unavailable stays unavailable.</h2>
+				<p>
+					Mac hardware varies. Kagari uses public system APIs wherever
+					possible, marks best-effort counters clearly, and never fills a gap
+					with a guess.
+				</p>
+			</div>
+			<div class="sensor-table" role="table" aria-label="Sensor availability">
+				<div class="sensor-row sensor-header" role="row">
+					<span role="columnheader">Signal</span>
+					<span role="columnheader">Source</span>
+					<span role="columnheader">Contract</span>
+				</div>
+				<div class="sensor-row" role="row">
+					<span role="cell">CPU · Memory · Disk · Network</span>
+					<span role="cell">macOS system APIs</span>
+					<strong role="cell" class="contract-public">Public</strong>
+				</div>
+				<div class="sensor-row" role="row">
+					<span role="cell">Thermal pressure · Processes</span>
+					<span role="cell">ProcessInfo · libproc</span>
+					<strong role="cell" class="contract-public">Public</strong>
+				</div>
+				<div class="sensor-row" role="row">
+					<span role="cell">Battery</span>
+					<span role="cell">IOPowerSources</span>
+					<strong role="cell" class="contract-public">Portable Macs</strong>
+				</div>
+				<div class="sensor-row" role="row">
+					<span role="cell">GPU · Temperature · Fans</span>
+					<span role="cell">Registry · AppleSMC</span>
+					<strong role="cell" class="contract-effort">Best effort</strong>
+				</div>
+			</div>
+		</section>
+
+		<section class="download-section" id="download">
+			<img
+				class="download-character"
+				src="assets/kagari-icon.svg"
+				alt=""
+				width="180"
+				height="180"
+				loading="lazy"
+			>
+			<div class="download-copy">
+				<p class="section-label">EARLY BUILD · VERSION 0.1.0</p>
+				<h2>Put a watchfire<br>in your menu bar.</h2>
+				<p>
+					Download the universal DMG for Apple silicon and Intel Macs.
+					Kagari requires macOS 14 or later.
+				</p>
+				<div class="download-actions">
+					<a
+						class="button button-primary"
+						href="https://github.com/Ray0907/Kagari/releases/latest"
+					>
+						Download latest release
+					</a>
+					<a
+						class="text-link"
+						href="https://github.com/Ray0907/Kagari"
+					>
+						Explore the source
+						<span aria-hidden="true">↗</span>
+					</a>
+				</div>
+			</div>
+			<details class="release-note" id="release-note">
+				<summary>Before you open the current build</summary>
+				<div>
+					<p>
+						The current public DMG is ad-hoc signed and not notarized, so
+						Gatekeeper will warn you the first time it opens.
+					</p>
+					<ol>
+						<li>Copy Kagari to Applications.</li>
+						<li>Control-click or right-click Kagari, then choose Open.</li>
+						<li>
+							If it is still blocked, open System Settings → Privacy &
+							Security → Open Anyway.
+						</li>
+					</ol>
+					<p>
+						Only bypass Gatekeeper for a DMG downloaded from this
+						repository. Never disable Gatekeeper globally.
+					</p>
+				</div>
+			</details>
+		</section>
+	</main>
+
+	<footer>
+		<a class="brand footer-brand" href="#top">
+			<img src="assets/kagari-icon.svg" alt="" width="34" height="34">
+			<span>Kagari</span>
+		</a>
+		<p>Local-first. Open source. MIT licensed.</p>
+		<div>
+			<a href="https://github.com/Ray0907/Kagari">GitHub</a>
+			<a href="https://github.com/Ray0907/Kagari/issues">Issues</a>
+			<a href="https://github.com/Ray0907/Kagari/blob/main/LICENSE">License</a>
+		</div>
+	</footer>
+
+	<script src="script.js"></script>
+</body>
+</html>
