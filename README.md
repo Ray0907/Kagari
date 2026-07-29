@@ -18,6 +18,8 @@ to meaningful system changes.
   so short state changes do not produce repeated alerts.
 - A private Watch Log with one-minute summaries, bounded status incidents, and
   1-hour or 24-hour trend views.
+- Incident Replay sheets with 15 minutes of before-and-after context, a
+  status-specific primary metric, and a private plain-text summary.
 - Optional Smart Alerts for meaningful incident entries, with a 15-minute
   per-status cooldown and actions to open Watch Log or mute alerts for one hour.
 - Pointer-following eyes and an interruptible crown flick on press.
@@ -26,8 +28,9 @@ to meaningful system changes.
 - No telemetry, accounts, or cloud storage. Watch Log stays on device and can be
   paused or cleared at any time.
 
-Kagari is currently an early `0.2.0` build. The interface is functional, but sensor
-coverage still needs testing across more Mac models.
+The latest tagged release is `0.2.0`. The `main` branch also contains unreleased
+Incident Replay work tracked in [CHANGELOG.md](CHANGELOG.md). Sensor coverage still
+needs testing across more Mac models.
 
 ## Requirements
 
@@ -107,8 +110,8 @@ swift test
 ```
 
 Tests cover status priority, sustained thermal pressure, recovery cooldown, Smart
-Alert policy and actions, Watch Log persistence, SMC decoding, metric formatting,
-and live system-sampling behavior.
+Alert policy and actions, Watch Log persistence, Incident Replay intervals and
+summaries, SMC decoding, metric formatting, and live system-sampling behavior.
 
 ## Smart Alerts
 
@@ -189,7 +192,9 @@ and cooldown. Both UI surfaces consume its single `KagariReaction` result.
 - Sampling happens locally every two seconds.
 - Live cards use an in-memory 48-sample rolling buffer.
 - Watch Log stores one-minute summaries and status incidents for up to 24 hours.
+- Incident Replay reads that same bounded history and creates no second archive.
 - Process names are persisted only as part of a meaningful status incident.
+- Copied Incident Replay summaries omit file paths and unrelated process details.
 - Smart Alerts use local macOS notifications and do not use remote push services.
 - No telemetry is collected or transmitted.
 - No administrator permission is requested.
