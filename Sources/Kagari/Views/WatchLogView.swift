@@ -106,6 +106,7 @@ struct WatchLogView: View {
 	@EnvironmentObject private var monitor_system: SystemMonitor
 	@State private var period_selected = WatchLogPeriod.day
 	@State private var metric_selected = WatchLogMetric.cpu
+	@State private var selection_incident: IncidentReplaySelection?
 
 	var body: some View {
 		let time_current = Date()
@@ -144,9 +145,17 @@ struct WatchLogView: View {
 				)
 				WatchLogIncidentList(
 					incidents_log: incidents_visible,
-					time_current: time_current
+					time_current: time_current,
+					on_select: { id_incident in
+						selection_incident = IncidentReplaySelection(
+							id: id_incident
+						)
+					}
 				)
 			}
+		}
+		.sheet(item: $selection_incident) { selection_incident in
+			IncidentReplaySheet(incident_id: selection_incident.id)
 		}
 	}
 
@@ -393,6 +402,7 @@ private struct WatchLogChartPanel: View {
 private struct WatchLogIncidentList: View {
 	let incidents_log: [WatchLogIncident]
 	let time_current: Date
+	let on_select: (UUID) -> Void
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: 0) {
@@ -411,7 +421,8 @@ private struct WatchLogIncidentList: View {
 				ForEach(incidents_log.reversed()) { incident_log in
 					WatchLogIncidentRow(
 						incident_log: incident_log,
-						time_current: time_current
+						time_current: time_current,
+						on_select: on_select
 					)
 				}
 			}
@@ -424,35 +435,52 @@ private struct WatchLogIncidentList: View {
 private struct WatchLogIncidentRow: View {
 	let incident_log: WatchLogIncident
 	let time_current: Date
+	let on_select: (UUID) -> Void
 
 	var body: some View {
-		HStack(spacing: 12) {
-			Image(systemName: incident_log.status.icon_name)
-				.symbolRenderingMode(.hierarchical)
-				.foregroundStyle(incident_log.status.tint)
-				.frame(width: 24)
-			VStack(alignment: .leading, spacing: 3) {
-				Text(incident_log.status.title)
-					.font(.subheadline.weight(.semibold))
-				Text(getDetail())
-					.font(.caption)
-					.foregroundStyle(.secondary)
-					.lineLimit(1)
-			}
-			Spacer()
-			VStack(alignment: .trailing, spacing: 3) {
-				Text(incident_log.time_started, format: .dateTime.hour().minute())
+		Button {
+			on_select(incident_log.id)
+		} label: {
+			HStack(spacing: 12) {
+				Image(systemName: incident_log.status.icon_name)
+					.symbolRenderingMode(.hierarchical)
+					.foregroundStyle(incident_log.status.tint)
+					.frame(width: 24)
+				VStack(alignment: .leading, spacing: 3) {
+					Text(incident_log.status.title)
+						.font(.subheadline.weight(.semibold))
+					Text(getDetail())
+						.font(.caption)
+						.foregroundStyle(.secondary)
+						.lineLimit(1)
+				}
+				Spacer()
+				VStack(alignment: .trailing, spacing: 3) {
+					Text(
+						incident_log.time_started,
+						format: .dateTime.hour().minute()
+					)
 					.font(.caption.monospacedDigit())
-				Text(getDurationText())
-					.font(.caption2)
-					.foregroundStyle(.secondary)
+					Text(getDurationText())
+						.font(.caption2)
+						.foregroundStyle(.secondary)
+				}
+				Image(systemName: "chevron.right")
+					.font(.caption.weight(.semibold))
+					.foregroundStyle(.tertiary)
 			}
+			.contentShape(Rectangle())
 		}
+		.buttonStyle(.plain)
 		.padding(.vertical, 9)
 		.overlay(alignment: .bottom) {
 			Divider().opacity(0.4)
 		}
 		.accessibilityElement(children: .combine)
+		.accessibilityLabel(
+			"\(incident_log.status.title), \(getDetail()), \(getDurationText())"
+		)
+		.accessibilityHint("Open Incident Replay")
 	}
 
 	private func getDetail() -> String {
@@ -484,7 +512,11 @@ private struct WatchLogIncidentRow: View {
 	}
 }
 
-private extension WatchLogStatus {
+private struct IncidentReplaySelection: Identifiable {
+	let id: UUID
+}
+
+extension WatchLogStatus {
 	var tint: Color {
 		switch self {
 		case .critical, .overheated:
