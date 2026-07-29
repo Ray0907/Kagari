@@ -28,9 +28,9 @@ to meaningful system changes.
 - No telemetry, accounts, or cloud storage. Watch Log stays on device and can be
   paused or cleared at any time.
 
-The latest tagged release is `0.2.0`. The `main` branch also contains unreleased
-Incident Replay work tracked in [CHANGELOG.md](CHANGELOG.md). Sensor coverage still
-needs testing across more Mac models.
+The latest tagged release is `0.3.0`. Release details are tracked in
+[CHANGELOG.md](CHANGELOG.md). Sensor coverage still needs testing across more Mac
+models.
 
 ## Requirements
 
@@ -87,8 +87,8 @@ The `Release Ad Hoc DMG` GitHub Actions workflow runs for tags in
 membership or any repository secrets. Push a version tag:
 
 ```sh
-git tag v0.2.0
-git push origin v0.2.0
+git tag v0.3.0
+git push origin v0.3.0
 ```
 
 The workflow tests the project, creates an ad-hoc signed universal DMG, verifies

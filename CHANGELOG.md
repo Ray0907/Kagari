@@ -4,6 +4,8 @@ All notable Kagari changes are recorded here.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-07-29
+
 ### Added
 
 - Incident Replay sheets for Watch Log incidents, covering the 15 minutes before
@@ -41,6 +43,7 @@ All notable Kagari changes are recorded here.
 - Initial native SwiftUI dashboard, menu bar HUD, local system sampling, and Kagari
   status reactions.
 
-[Unreleased]: https://github.com/Ray0907/Kagari/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Ray0907/Kagari/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Ray0907/Kagari/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Ray0907/Kagari/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Ray0907/Kagari/releases/tag/v0.1.0
