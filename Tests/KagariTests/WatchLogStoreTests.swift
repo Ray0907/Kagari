@@ -4,6 +4,61 @@ import Testing
 
 @Suite("Watch Log store")
 struct WatchLogStoreTests {
+	@Test("Legacy samples decode without thermal history")
+	func decodesLegacySample() throws {
+		let sample_current = WatchLogSample(
+			snapshot: makeSnapshot(
+				at: Date(timeIntervalSince1970: 60_000),
+				thermal_state: .serious
+			)
+		)
+		let data_current = try JSONEncoder().encode(sample_current)
+		var json_legacy = try #require(
+			JSONSerialization.jsonObject(with: data_current) as? [String: Any]
+		)
+		json_legacy.removeValue(forKey: "thermal_peak")
+		let data_legacy = try JSONSerialization.data(withJSONObject: json_legacy)
+
+		let sample_legacy = try JSONDecoder().decode(
+			WatchLogSample.self,
+			from: data_legacy
+		)
+
+		#expect(sample_legacy.thermal_peak == nil)
+	}
+
+	@Test("Samples keep the highest thermal condition in each minute")
+	func aggregatesThermalCondition() async throws {
+		let directory_test = try makeTestDirectory()
+		defer { try? FileManager.default.removeItem(at: directory_test) }
+		let file_log = directory_test.appendingPathComponent("watch-log.json")
+		let store_log = WatchLogStore(file_url: file_log)
+		let time_start = Date(timeIntervalSince1970: 120_000)
+
+		for (seconds_offset, condition_thermal) in [
+			(5.0, ThermalCondition.nominal),
+			(15.0, .fair),
+			(25.0, .serious),
+			(35.0, .fair)
+		] {
+			_ = await store_log.record(
+				snapshot: makeSnapshot(
+					at: time_start.addingTimeInterval(seconds_offset),
+					thermal_state: condition_thermal
+				),
+				reaction: .healthy
+			)
+		}
+
+		let store_reloaded = WatchLogStore(file_url: file_log)
+		let state_reloaded = await store_reloaded.load(
+			at: time_start.addingTimeInterval(40)
+		)
+
+		#expect(state_reloaded.samples.count == 1)
+		#expect(state_reloaded.samples[0].thermal_peak == .serious)
+	}
+
 	@Test("Samples in the same minute are aggregated and persisted")
 	func aggregatesSamplesByMinute() async throws {
 		let directory_test = try makeTestDirectory()
@@ -212,6 +267,7 @@ struct WatchLogStoreTests {
 		cpu_percent: Double = 10,
 		memory_percent: Double = 20,
 		temperature_celsius: Double? = nil,
+		thermal_state: ThermalCondition = .nominal,
 		processes: [ProcessSnapshot] = []
 	) -> SystemSnapshot {
 		SystemSnapshot(
@@ -229,7 +285,7 @@ struct WatchLogStoreTests {
 			is_charging: false,
 			temperature_celsius: temperature_celsius,
 			fan_rpm: 1_200,
-			thermal_state: .nominal,
+			thermal_state: thermal_state,
 			processes: processes
 		)
 	}

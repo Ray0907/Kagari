@@ -1,10 +1,23 @@
 import Foundation
 
-enum ThermalCondition: String, Sendable {
+enum ThermalCondition: String, Codable, Sendable {
 	case nominal
 	case fair
 	case serious
 	case critical
+
+	var severity: Int {
+		switch self {
+		case .nominal:
+			0
+		case .fair:
+			1
+		case .serious:
+			2
+		case .critical:
+			3
+		}
+	}
 }
 
 struct ProcessSnapshot: Identifiable, Sendable {

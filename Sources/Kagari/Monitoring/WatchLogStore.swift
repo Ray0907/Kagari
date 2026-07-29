@@ -57,13 +57,13 @@ actor WatchLogStore {
 		if !is_loaded {
 			_ = load(at: snapshot_new.time_sampled)
 		}
-		let started_new_bucket = updateSamples(with: snapshot_new)
+		let changed_persisted_sample = updateSamples(with: snapshot_new)
 		let changed_status = updateIncidents(
 			snapshot: snapshot_new,
 			reaction: reaction_new
 		)
 		let removed_expired = prune(at: snapshot_new.time_sampled)
-		if started_new_bucket || changed_status || removed_expired {
+		if changed_persisted_sample || changed_status || removed_expired {
 			persist()
 		}
 		return makeState()
@@ -102,8 +102,9 @@ actor WatchLogStore {
 			return true
 		}
 		if archive_log.samples[index_last].time_bucket == sample_new.time_bucket {
+			let thermal_previous = archive_log.samples[index_last].thermal_peak
 			archive_log.samples[index_last].add(snapshot_new)
-			return false
+			return archive_log.samples[index_last].thermal_peak != thermal_previous
 		}
 		archive_log.samples.append(sample_new)
 		return true

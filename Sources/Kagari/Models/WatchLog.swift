@@ -82,6 +82,7 @@ struct WatchLogSample: Codable, Identifiable, Equatable, Sendable {
 	private(set) var network_upload_average: Double
 	private(set) var temperature_average: Double?
 	private(set) var temperature_peak: Double?
+	private(set) var thermal_peak: ThermalCondition?
 	private(set) var fan_average: Double?
 	private(set) var battery_latest: Double?
 	private(set) var count_samples: Int
@@ -102,6 +103,7 @@ struct WatchLogSample: Codable, Identifiable, Equatable, Sendable {
 		network_upload_average = snapshot_current.network_upload_bytes_per_second
 		temperature_average = snapshot_current.temperature_celsius
 		temperature_peak = snapshot_current.temperature_celsius
+		thermal_peak = snapshot_current.thermal_state
 		fan_average = snapshot_current.fan_rpm
 		battery_latest = snapshot_current.battery_percent
 		count_samples = 1
@@ -134,8 +136,16 @@ struct WatchLogSample: Codable, Identifiable, Equatable, Sendable {
 		cpu_peak = max(cpu_peak, snapshot_new.cpu_percent)
 		memory_peak = max(memory_peak, snapshot_new.memory_percent)
 		addOptionalAverages(from: snapshot_new)
+		addThermalCondition(snapshot_new.thermal_state)
 		battery_latest = snapshot_new.battery_percent ?? battery_latest
 		count_samples += 1
+	}
+
+	private mutating func addThermalCondition(_ condition_new: ThermalCondition) {
+		guard condition_new.severity > (thermal_peak?.severity ?? -1) else {
+			return
+		}
+		thermal_peak = condition_new
 	}
 
 	private mutating func addOptionalAverages(from snapshot_new: SystemSnapshot) {
