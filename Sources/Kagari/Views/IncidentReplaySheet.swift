@@ -43,6 +43,7 @@ struct IncidentReplaySheet: View {
 				VStack(spacing: 14) {
 					IncidentReplayHeader(replay_log: replay_log)
 					.glassPanel()
+					.accessibilityElement(children: .ignore)
 					.accessibilityAddTraits(.isHeader)
 					.accessibilityLabel(
 						"\(replay_log.incident.status.title) Incident Replay"

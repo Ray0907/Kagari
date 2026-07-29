@@ -193,6 +193,40 @@ struct IncidentReplayBuilderTests {
 		#expect(replay_log == nil)
 	}
 
+	@Test("Replay samples are ordered before values are calculated")
+	func sortsReplaySamples() throws {
+		let time_started = Date(timeIntervalSince1970: 1_100_040)
+		let time_ended = time_started.addingTimeInterval(2 * 60)
+		let incident_log = makeIncident(
+			status: .memoryPressure,
+			at: time_started,
+			ended_at: time_ended
+		)
+		let samples_log = [
+			makeSample(at: time_ended, memory_percent: 90),
+			makeSample(at: time_started, memory_percent: 60),
+			makeSample(
+				at: time_started.addingTimeInterval(60),
+				memory_percent: 80
+			)
+		]
+
+		let replay_log = try #require(
+			IncidentReplayBuilder().make(
+				incident_id: incident_log.id,
+				state: makeState(incidents: [incident_log], samples: samples_log),
+				at: time_ended
+			)
+		)
+
+		#expect(
+			replay_log.points.map(\.time_sampled)
+				== [time_started, time_started.addingTimeInterval(60), time_ended]
+		)
+		#expect(replay_log.value_started == 60)
+		#expect(replay_log.value_recovery == 90)
+	}
+
 	private func makeState(
 		incidents incidents_log: [WatchLogIncident],
 		samples samples_log: [WatchLogSample]

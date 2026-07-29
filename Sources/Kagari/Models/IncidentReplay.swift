@@ -75,7 +75,10 @@ struct IncidentReplayBuilder {
 			for: incident_log,
 			at: time_current
 		)
-		let points_replay: [IncidentReplayPoint] = state_log.samples.compactMap {
+		let samples_ordered = state_log.samples.sorted {
+			$0.time_bucket < $1.time_bucket
+		}
+		let points_replay: [IncidentReplayPoint] = samples_ordered.compactMap {
 			sample_log -> IncidentReplayPoint? in
 			guard range_replay.contains(sample_log.time_bucket) else {
 				return nil
@@ -110,7 +113,7 @@ struct IncidentReplayBuilder {
 			value_recovery: value_recovery,
 			notices: getNotices(
 				for: incident_log,
-				samples: state_log.samples,
+				samples: samples_ordered,
 				range: range_replay,
 				at: time_current,
 				has_values: has_values

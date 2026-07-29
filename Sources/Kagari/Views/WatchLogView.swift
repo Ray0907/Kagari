@@ -476,9 +476,8 @@ private struct WatchLogIncidentRow: View {
 		.overlay(alignment: .bottom) {
 			Divider().opacity(0.4)
 		}
-		.accessibilityElement(children: .combine)
 		.accessibilityLabel(
-			"\(incident_log.status.title), \(getDetail()), \(getDurationText())"
+			getAccessibilityLabel()
 		)
 		.accessibilityHint("Open Incident Replay")
 	}
@@ -509,6 +508,19 @@ private struct WatchLogIncidentRow: View {
 				maximumUnitCount: 2
 			)
 		)
+	}
+
+	private func getAccessibilityLabel() -> String {
+		let time_started = incident_log.time_started.formatted(
+			date: .omitted,
+			time: .shortened
+		)
+		return [
+			incident_log.status.title,
+			"started \(time_started)",
+			getDetail(),
+			getDurationText()
+		].joined(separator: ", ")
 	}
 }
 
