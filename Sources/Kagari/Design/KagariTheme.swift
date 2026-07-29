@@ -7,11 +7,34 @@ enum KagariTheme {
 	static let coral = Color(red: 1.00, green: 0.35, blue: 0.24)
 	static let blue = Color(red: 0.35, green: 0.56, blue: 1.00)
 	static let graphite = Color(red: 0.075, green: 0.085, blue: 0.095)
+	static let mint_readable = makeAdaptiveColor(
+		dark: NSColor(red: 0.36, green: 0.86, blue: 0.66, alpha: 1),
+		light: NSColor(red: 0.04, green: 0.43, blue: 0.27, alpha: 1)
+	)
+	static let amber_readable = makeAdaptiveColor(
+		dark: NSColor(red: 1.00, green: 0.68, blue: 0.30, alpha: 1),
+		light: NSColor(red: 0.66, green: 0.32, blue: 0.02, alpha: 1)
+	)
+	static let blue_readable = makeAdaptiveColor(
+		dark: NSColor(red: 0.35, green: 0.56, blue: 1.00, alpha: 1),
+		light: NSColor(red: 0.12, green: 0.35, blue: 0.72, alpha: 1)
+	)
 	static let spring = Animation.spring(
 		response: 0.36,
 		dampingFraction: 1,
 		blendDuration: 0
 	)
+
+	private static func makeAdaptiveColor(dark: NSColor, light: NSColor) -> Color {
+		Color(
+			nsColor: NSColor(name: nil) { appearance_current in
+				let appearance_match = appearance_current.bestMatch(
+					from: [.darkAqua, .aqua]
+				)
+				return appearance_match == .darkAqua ? dark : light
+			}
+		)
+	}
 }
 
 struct GlassPanelModifier: ViewModifier {

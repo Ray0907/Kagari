@@ -32,7 +32,10 @@ model-specific sensor data.
 - The product is a native SwiftUI app for macOS 14 or later.
 - Users can keep the compact menu bar HUD nearby or open the standalone dashboard
   for Overview, Performance, Processes, and Sensors.
-- Sampling happens locally every two seconds with a 48-sample in-memory history.
+- Sampling happens locally every two seconds. Live cards use a 48-sample in-memory
+  history, while Watch Log keeps one-minute summaries on device for up to 24 hours.
+- Smart Alerts are optional local notifications for meaningful incident entries;
+  notification permission is requested only when the user enables them.
 - The public product page is in English and its primary action leads to GitHub
   Releases. Source code and contribution guidance remain secondary actions.
 
@@ -42,10 +45,14 @@ model-specific sensor data.
   temperature, and processes when the current Mac exposes those counters.
 - Reactions cover Healthy, Overheated, Fan Boost, Memory Pressure, Low Battery,
   and Recovery.
+- Watch Log provides 1-hour and 24-hour trends plus bounded status incidents that
+  can include one locally stored relevant process name.
+- Smart Alerts apply a 15-minute per-status cooldown and offer actions to open
+  Watch Log or mute alerts for one hour. They use no remote push service.
 - GPU and AppleSMC counters are best-effort and may be unavailable by model.
 - Public CPU, memory, disk, network, battery, thermal-pressure, and process metrics
   remain available according to the hardware contract documented in `README.md`.
-- Version `0.1.0` is an early build whose sensor coverage still needs broader Mac
+- Version `0.2.0` is an early build whose sensor coverage still needs broader Mac
   model testing.
 - Current public DMGs are ad-hoc signed and not notarized. The product page must
   explain the safe Gatekeeper opening path and must not imply notarization.
@@ -76,6 +83,8 @@ model-specific sensor data.
 3. Translate system pressure into a state a person can recognize quickly.
 4. Preserve native macOS accessibility and interaction expectations.
 5. Pair a friendly companion with technically precise diagnostics.
+6. Keep Watch Log bounded, transparent, on device, and easy to pause or clear.
+7. Ask for notification permission in context and alert only on meaningful changes.
 
 ## Accessibility & Inclusion
 

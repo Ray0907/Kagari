@@ -16,12 +16,17 @@ to meaningful system changes.
   Low Battery, and Recovery.
 - Sustained hardware thermal-pressure detection with recovery timing and cooldown
   so short state changes do not produce repeated alerts.
+- A private Watch Log with one-minute summaries, bounded status incidents, and
+  1-hour or 24-hour trend views.
+- Optional Smart Alerts for meaningful incident entries, with a 15-minute
+  per-status cooldown and actions to open Watch Log or mute alerts for one hour.
 - Pointer-following eyes and an interruptible crown flick on press.
 - Reduce Motion and Reduce Transparency support through native accessibility
   environment values.
-- No telemetry, accounts, cloud storage, or persisted metric history.
+- No telemetry, accounts, or cloud storage. Watch Log stays on device and can be
+  paused or cleared at any time.
 
-Kagari is currently an early `0.1.0` build. The interface is functional, but sensor
+Kagari is currently an early `0.2.0` build. The interface is functional, but sensor
 coverage still needs testing across more Mac models.
 
 ## Requirements
@@ -79,8 +84,8 @@ The `Release Ad Hoc DMG` GitHub Actions workflow runs for tags in
 membership or any repository secrets. Push a version tag:
 
 ```sh
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
 The workflow tests the project, creates an ad-hoc signed universal DMG, verifies
@@ -101,8 +106,22 @@ do not disable Gatekeeper globally.
 swift test
 ```
 
-Tests cover status priority, sustained thermal pressure, recovery cooldown, SMC
-decoding, metric formatting, and live system-sampling behavior.
+Tests cover status priority, sustained thermal pressure, recovery cooldown, Smart
+Alert policy and actions, Watch Log persistence, SMC decoding, metric formatting,
+and live system-sampling behavior.
+
+## Smart Alerts
+
+Smart Alerts are off until enabled in Settings. Kagari requests notification
+permission only when they are enabled, then delivers notifications locally through
+macOS. Overheated and Memory Pressure alerts are on by default; Fan Boost and Low
+Battery alerts are opt-in. Critical thermal pressure remains enabled whenever Smart
+Alerts are on.
+
+An alert is sent only when Kagari enters a meaningful incident, with a 15-minute
+cooldown for the same status. Each notification can open Watch Log or mute all Smart
+Alerts for one hour. Memory alerts identify the largest process Kagari can see for
+context without claiming that process caused the pressure.
 
 ## Sensor availability
 
@@ -168,7 +187,10 @@ and cooldown. Both UI surfaces consume its single `KagariReaction` result.
 ## Privacy and resource use
 
 - Sampling happens locally every two seconds.
-- History is an in-memory 48-sample rolling buffer.
+- Live cards use an in-memory 48-sample rolling buffer.
+- Watch Log stores one-minute summaries and status incidents for up to 24 hours.
+- Process names are persisted only as part of a meaningful status incident.
+- Smart Alerts use local macOS notifications and do not use remote push services.
 - No telemetry is collected or transmitted.
 - No administrator permission is requested.
 - Missing privileged or model-specific sensors remain unavailable.

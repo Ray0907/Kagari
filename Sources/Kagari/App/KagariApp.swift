@@ -3,6 +3,8 @@ import SwiftUI
 
 @main
 struct KagariApp: App {
+	@NSApplicationDelegateAdaptor(KagariAppDelegate.self)
+	private var delegate_app
 	@StateObject private var monitor_system = SystemMonitor()
 	@AppStorage("menuBarMetric")
 	private var menu_bar_metric_raw = MenuBarMetric.cpu.rawValue
@@ -35,6 +37,7 @@ struct KagariApp: App {
 
 		Settings {
 			SettingsView()
+				.environmentObject(monitor_system)
 		}
 	}
 

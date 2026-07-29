@@ -5,6 +5,7 @@ private enum DashboardSection: String, CaseIterable, Identifiable {
 	case performance = "Performance"
 	case processes = "Processes"
 	case sensors = "Sensors"
+	case watchLog = "Watch Log"
 
 	var id: String { rawValue }
 }
@@ -45,6 +46,12 @@ struct DashboardView: View {
 		.frame(minWidth: 940, minHeight: 620)
 		.onAppear {
 			monitor_system.startSampling()
+			openWatchLogIfRequested()
+		}
+		.onReceive(
+			NotificationCenter.default.publisher(for: .openKagariWatchLog)
+		) { _ in
+			openWatchLog()
 		}
 	}
 
@@ -64,7 +71,7 @@ struct DashboardView: View {
 			}
 			.pickerStyle(.segmented)
 			.labelsHidden()
-			.frame(width: 480)
+			.frame(width: 570)
 
 			Spacer()
 
@@ -93,6 +100,8 @@ struct DashboardView: View {
 			)
 		case .sensors:
 			sensorsContent
+		case .watchLog:
+			WatchLogView()
 		}
 	}
 
@@ -210,6 +219,22 @@ struct DashboardView: View {
 			range_history: card_metric.history_range,
 			threshold_history: card_metric.history_threshold,
 			caption_history: card_metric.history_caption
+		)
+	}
+
+	private func openWatchLogIfRequested() {
+		guard UserDefaults.standard.bool(
+			forKey: SmartAlertNotificationAction.key_open_watch_log_requested
+		) else {
+			return
+		}
+		openWatchLog()
+	}
+
+	private func openWatchLog() {
+		section_selected = .watchLog
+		UserDefaults.standard.removeObject(
+			forKey: SmartAlertNotificationAction.key_open_watch_log_requested
 		)
 	}
 }
