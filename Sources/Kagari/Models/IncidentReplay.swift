@@ -5,6 +5,19 @@ enum IncidentReplayMetric: Equatable, Sendable {
 	case memory
 	case fan
 	case battery
+
+	var title: String {
+		switch self {
+		case .thermalPressure:
+			"Thermal Pressure"
+		case .memory:
+			"Memory"
+		case .fan:
+			"Fan"
+		case .battery:
+			"Battery"
+		}
+	}
 }
 
 enum IncidentReplayNotice: Equatable, Sendable {
@@ -36,6 +49,11 @@ struct IncidentReplay: Equatable, Sendable {
 
 struct IncidentReplayBuilder {
 	private let duration_context: TimeInterval = 15 * 60
+	private let time_zone: TimeZone
+
+	init(time_zone: TimeZone = .current) {
+		self.time_zone = time_zone
+	}
 
 	func make(
 		incident_id id_incident: UUID,
@@ -77,25 +95,37 @@ struct IncidentReplayBuilder {
 			}
 			return $0.time_sampled >= time_ended
 		}
+		let value_started = values_incident.compactMap { $0.value }.first
+		let value_peak = values_incident.compactMap { $0.value }.max()
+		let value_recovery = values_recovery.compactMap { $0.value }.last
+		let has_values = points_replay.contains { $0.value != nil }
+		let unavailable_metrics = has_values ? [] : [metric_primary.title]
 		return IncidentReplay(
 			incident: incident_log,
 			metric_primary: metric_primary,
 			time_range: range_replay,
 			points: points_replay,
-			value_started: values_incident.compactMap { $0.value }.first,
-			value_peak: values_incident.compactMap { $0.value }.max(),
-			value_recovery: values_recovery.compactMap { $0.value }.last,
+			value_started: value_started,
+			value_peak: value_peak,
+			value_recovery: value_recovery,
 			notices: getNotices(
 				for: incident_log,
 				samples: state_log.samples,
 				range: range_replay,
 				at: time_current,
-				has_values: points_replay.contains { $0.value != nil }
+				has_values: has_values
 			),
-			unavailable_metrics: points_replay.contains { $0.value != nil }
-				? []
-				: [getName(for: metric_primary)],
-			summary: ""
+			unavailable_metrics: unavailable_metrics,
+			summary: IncidentReplaySummaryFormatter(
+				time_zone: time_zone
+			).make(
+				incident: incident_log,
+				metric: metric_primary,
+				start: value_started,
+				peak: value_peak,
+				recovery: value_recovery,
+				unavailable: unavailable_metrics
+			)
 		)
 	}
 
@@ -200,16 +230,124 @@ struct IncidentReplayBuilder {
 		return notices_replay
 	}
 
-	private func getName(for metric_replay: IncidentReplayMetric) -> String {
-		switch metric_replay {
-		case .thermalPressure:
-			return "Thermal Pressure"
-		case .memory:
-			return "Memory"
-		case .fan:
-			return "Fan"
-		case .battery:
-			return "Battery"
+}
+
+struct IncidentReplaySummaryFormatter {
+	let time_zone: TimeZone
+
+	func make(
+		incident incident_log: WatchLogIncident,
+		metric metric_primary: IncidentReplayMetric,
+		start value_started: Double?,
+		peak value_peak: Double?,
+		recovery value_recovery: Double?,
+		unavailable unavailable_metrics: [String]
+	) -> String {
+		let text_recovery = getRecoveryText(
+			value_recovery,
+			incident: incident_log,
+			metric: metric_primary
+		)
+		var lines_summary = [
+			"Incident Replay",
+			"Incident: \(incident_log.status.title)",
+			"Started: \(getDateText(for: incident_log.time_started))",
+			"Duration: \(getDurationText(for: incident_log))",
+			"Primary metric: \(metric_primary.title)",
+			"Start: \(getValueText(value_started, metric: metric_primary))",
+			"Peak: \(getValueText(value_peak, metric: metric_primary))",
+			"Recovery: \(text_recovery)"
+		]
+		if let name_process = getProcessName(from: incident_log.process_name) {
+			lines_summary.append("Largest visible process: \(name_process)")
+			lines_summary.append(
+				"Note: This process is context, not a confirmed cause."
+			)
 		}
+		if !unavailable_metrics.isEmpty {
+			lines_summary.append(
+				"Unavailable: \(unavailable_metrics.joined(separator: ", "))"
+			)
+		}
+		return lines_summary.joined(separator: "\n")
+	}
+
+	private func getDateText(for time_date: Date) -> String {
+		let formatter_date = DateFormatter()
+		formatter_date.locale = Locale(identifier: "en_US_POSIX")
+		formatter_date.timeZone = time_zone
+		formatter_date.dateFormat = "yyyy-MM-dd HH:mm"
+		let name_zone: String
+		if time_zone.secondsFromGMT(for: time_date) == 0 {
+			name_zone = "UTC"
+		} else {
+			name_zone = time_zone.abbreviation(for: time_date)
+				?? time_zone.identifier
+		}
+		return "\(formatter_date.string(from: time_date)) \(name_zone)"
+	}
+
+	private func getDurationText(for incident_log: WatchLogIncident) -> String {
+		guard let time_ended = incident_log.time_ended else {
+			return "Ongoing"
+		}
+		let seconds_duration = max(
+			0,
+			time_ended.timeIntervalSince(incident_log.time_started)
+		)
+		if seconds_duration < 60 {
+			return "\(Int(seconds_duration.rounded()))s"
+		}
+		return "\(Int((seconds_duration / 60).rounded()))m"
+	}
+
+	private func getRecoveryText(
+		_ value_recovery: Double?,
+		incident incident_log: WatchLogIncident,
+		metric metric_primary: IncidentReplayMetric
+	) -> String {
+		guard incident_log.time_ended != nil else {
+			return "Recording"
+		}
+		return getValueText(value_recovery, metric: metric_primary)
+	}
+
+	private func getValueText(
+		_ value_metric: Double?,
+		metric metric_primary: IncidentReplayMetric
+	) -> String {
+		guard let value_metric else {
+			return "Unavailable"
+		}
+		switch metric_primary {
+		case .thermalPressure:
+			return getThermalText(for: value_metric)
+		case .memory, .battery:
+			return "\(Int(value_metric.rounded()))%"
+		case .fan:
+			return "\(Int(value_metric.rounded())) RPM"
+		}
+	}
+
+	private func getThermalText(for value_metric: Double) -> String {
+		switch Int(value_metric.rounded()) {
+		case 0:
+			return "Nominal"
+		case 1:
+			return "Fair"
+		case 2:
+			return "Serious"
+		case 3:
+			return "Critical"
+		default:
+			return "Unavailable"
+		}
+	}
+
+	private func getProcessName(from name_process: String?) -> String? {
+		guard let name_process, !name_process.isEmpty else {
+			return nil
+		}
+		return URL(fileURLWithPath: name_process).lastPathComponent
 	}
 }
